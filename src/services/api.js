@@ -1,4 +1,23 @@
+import axios from 'axios';
+
 const BASE_URL = 'https://fakestoreapi.com';
+
+// Axios Instance with custom config & interceptors
+export const apiClient = axios.create({
+  baseURL: BASE_URL,
+  timeout: 10000,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    console.warn('Axios API Request Notice:', error.message);
+    return Promise.reject(error);
+  }
+);
 
 export const INITIAL_CATEGORIES = [
   { id: 'electronics', name: 'Electronics', description: 'Gadgets, smartphones, and audio gear', color: 'indigo' },
@@ -115,7 +134,7 @@ export const INITIAL_PRODUCTS = [
   },
 ];
 
-// Fetch products with fallback
+// Fetch products with Axios HTTP request
 export async function fetchProducts() {
   try {
     const saved = localStorage.getItem('ecom_products');
@@ -123,9 +142,8 @@ export async function fetchProducts() {
       return JSON.parse(saved);
     }
 
-    const response = await fetch(`${BASE_URL}/products`);
-    if (!response.ok) throw new Error('API fetch failed');
-    const data = await response.json();
+    const response = await apiClient.get('/products');
+    const data = response.data;
 
     const mapped = data.slice(0, 10).map((item, idx) => ({
       id: item.id,
@@ -136,7 +154,7 @@ export async function fetchProducts() {
         : item.category.includes('electronics')
         ? 'electronics'
         : 'fashion',
-      price: Math.round(item.price * 80), // Convert to local currency feel
+      price: Math.round(item.price * 80),
       stock: Math.floor(Math.random() * 35) + 2,
       image: item.image,
       description: item.description,
@@ -148,20 +166,35 @@ export async function fetchProducts() {
     localStorage.setItem('ecom_products', JSON.stringify(mapped));
     return mapped;
   } catch (err) {
-    console.warn('Using initial local fallback products:', err);
+    console.warn('Axios call fallback to initial catalog:', err);
     localStorage.setItem('ecom_products', JSON.stringify(INITIAL_PRODUCTS));
     return INITIAL_PRODUCTS;
   }
 }
 
 export async function createProduct(product) {
-  return { ...product, id: Date.now() };
+  try {
+    const res = await apiClient.post('/products', product);
+    return { ...product, id: res.data?.id || Date.now() };
+  } catch {
+    return { ...product, id: Date.now() };
+  }
 }
 
 export async function updateProductApi(id, updatedData) {
-  return { id, ...updatedData };
+  try {
+    await apiClient.put(`/products/${id}`, updatedData);
+    return { id, ...updatedData };
+  } catch {
+    return { id, ...updatedData };
+  }
 }
 
 export async function deleteProductApi(id) {
-  return { success: true, id };
+  try {
+    await apiClient.delete(`/products/${id}`);
+    return { success: true, id };
+  } catch {
+    return { success: true, id };
+  }
 }

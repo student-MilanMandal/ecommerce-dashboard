@@ -15,8 +15,17 @@ const INITIAL_CUSTOMERS = [
 import { useProducts } from '../context/ProductContext';
 
 export default function Customers() {
-  const { orders } = useProducts();
-  const [customers, setCustomers] = useState(INITIAL_CUSTOMERS);
+  const {
+    customers,
+    orders,
+    addCustomer,
+    updateCustomer,
+    toggleCustomerStatus,
+    deleteCustomer: deleteCustomerCtx,
+    addNotification,
+    addActivity,
+  } = useProducts();
+
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [activeCustomerTab, setActiveCustomerTab] = useState('profile');
@@ -27,7 +36,7 @@ export default function Customers() {
 
   const [formData, setFormData] = useState({ name: '', email: '', phone: '', status: 'Active' });
 
-  const filtered = customers.filter((c) =>
+  const filtered = (customers || []).filter((c) =>
     c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     c.email.toLowerCase().includes(searchQuery.toLowerCase())
   );
@@ -44,29 +53,34 @@ export default function Customers() {
     setIsModalOpen(true);
   };
 
+  const handleToggleStatus = (customer) => {
+    if (toggleCustomerStatus) {
+      toggleCustomerStatus(customer.id);
+      const nextStatus = customer.status === 'Active' ? 'Inactive' : 'Active';
+      showSuccess(`Customer "${customer.name}" marked as ${nextStatus}!`);
+    }
+  };
+
   const handleSave = (e) => {
     e.preventDefault();
     if (editingCustomer) {
-      setCustomers((prev) =>
-        prev.map((c) => (c.id === editingCustomer.id ? { ...c, ...formData } : c))
-      );
+      if (updateCustomer) {
+        updateCustomer(editingCustomer.id, formData);
+      }
       showSuccess(`Customer "${formData.name}" updated!`);
     } else {
-      const newC = {
-        ...formData,
-        id: `c-${Date.now()}`,
-        totalOrders: 0,
-        totalSpent: 0,
-        joined: 'Just now',
-      };
-      setCustomers((prev) => [newC, ...prev]);
+      if (addCustomer) {
+        addCustomer(formData);
+      }
       showSuccess(`Customer "${formData.name}" added!`);
     }
     setIsModalOpen(false);
   };
 
   const handleDeleteConfirm = () => {
-    setCustomers((prev) => prev.filter((c) => c.id !== deleteId));
+    if (deleteCustomerCtx) {
+      deleteCustomerCtx(deleteId);
+    }
     showSuccess('Customer deleted');
     setDeleteId(null);
   };
@@ -151,11 +165,15 @@ export default function Customers() {
               </div>
 
               <div className="flex items-center gap-1">
-                <span className={`text-xs font-extrabold px-2.5 py-1 rounded-lg border ${
-                  cust.status === 'Active' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800' : 'bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-400 border-slate-200'
-                }`}>
+                <button
+                  onClick={() => handleToggleStatus(cust)}
+                  title="Click to toggle status (Active / Inactive)"
+                  className={`text-xs font-extrabold px-2.5 py-1 rounded-lg border cursor-pointer hover:scale-105 transition-all ${
+                    cust.status === 'Active' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800' : 'bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-400 border-slate-200'
+                  }`}
+                >
                   {cust.status}
-                </span>
+                </button>
                 <button
                   onClick={() => handleOpenEdit(cust)}
                   className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-cyan-300 transition-colors"

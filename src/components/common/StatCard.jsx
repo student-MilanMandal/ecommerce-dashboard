@@ -34,6 +34,11 @@ export default function StatCard({
       borderHover: 'hover:border-amber-500/40',
       subtext: 'text-amber-600 dark:text-amber-400',
     },
+    blue: {
+      iconBg: 'bg-blue-50 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-500/30',
+      borderHover: 'hover:border-blue-500/40',
+      subtext: 'text-blue-600 dark:text-blue-400',
+    },
   };
 
   const scheme = colorMap[colorScheme] || colorMap.indigo;

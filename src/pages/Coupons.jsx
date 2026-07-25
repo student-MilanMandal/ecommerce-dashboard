@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Ticket, Plus, Trash2, CheckCircle2, Clock } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
+import { useProducts } from '../context/ProductContext';
 
 const INITIAL_COUPONS = [
   { id: 'c1', code: 'SUMMER25', discount: '25% OFF', type: 'Percentage', minSpend: 1999, status: 'Active', validUntil: '2026-08-31' },
@@ -12,20 +13,30 @@ export default function Coupons() {
   const [coupons, setCoupons] = useState(INITIAL_COUPONS);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { showSuccess } = useToast();
+  const { addNotification, addActivity } = useProducts();
 
-  const [formData, setFormData] = useState({ code: '', discount: '', type: 'Percentage', minSpend: 1000, validUntil: '' });
+  const INITIAL_FORM_STATE = { code: '', discount: '', type: 'Percentage', minSpend: 1000, validUntil: '' };
+  const [formData, setFormData] = useState(INITIAL_FORM_STATE);
 
   const handleCreate = (e) => {
     e.preventDefault();
     const newC = { ...formData, id: `c-${Date.now()}`, status: 'Active' };
     setCoupons((prev) => [newC, ...prev]);
     showSuccess(`Coupon code "${formData.code}" created!`);
+    addActivity('Coupon Created', `Created promo coupon "${formData.code}" (${formData.discount})`);
+    addNotification('Coupon Created', `Promo coupon "${formData.code}" was successfully added.`, 'category');
+    setFormData(INITIAL_FORM_STATE);
     setIsModalOpen(false);
   };
 
   const handleDelete = (id) => {
+    const target = coupons.find((c) => c.id === id);
     setCoupons((prev) => prev.filter((c) => c.id !== id));
     showSuccess('Coupon removed');
+    if (target) {
+      addActivity('Coupon Deleted', `Removed promo coupon "${target.code}"`);
+      addNotification('Coupon Removed', `Promo coupon "${target.code}" was deleted.`, 'warning');
+    }
   };
 
   return (

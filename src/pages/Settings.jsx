@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { Settings as SettingsIcon, Moon, Sun, Save, Lock, BellRing, ShieldCheck, Key } from 'lucide-react';
+import { Settings as SettingsIcon, Moon, Sun, Save, Lock, BellRing, ShieldCheck, Key, Eye, EyeOff } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
+import { useProducts } from '../context/ProductContext';
 
 export default function Settings() {
   const { darkMode, setDarkMode } = useTheme();
   const { showSuccess, showError } = useToast();
   const { changePassword } = useAuth();
+  const { addNotification, addActivity } = useProducts();
 
   const [storeInfo, setStoreInfo] = useState({ storeName: 'E-Mart Hub', currency: '₹ (INR)', supportEmail: 'support@emart.com' });
 
@@ -24,9 +26,15 @@ export default function Settings() {
     confirmPassword: '',
   });
 
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
   const handleSaveStore = (e) => {
     e.preventDefault();
     showSuccess('Store settings updated successfully!');
+    if (addActivity) addActivity('Settings Updated', `Updated store info: "${storeInfo.storeName}" (${storeInfo.currency})`);
+    if (addNotification) addNotification('Store Settings Updated', 'Store configuration and preferences were saved.', 'info');
   };
 
   const handlePasswordSubmit = (e) => {
@@ -51,6 +59,8 @@ export default function Settings() {
     }
 
     showSuccess('Security password updated successfully! Use your new password on next login.');
+    if (addActivity) addActivity('Password Changed', 'Updated account security password');
+    if (addNotification) addNotification('Security Alert', 'Account password was successfully changed.', 'warning');
     setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
   };
 
@@ -58,68 +68,67 @@ export default function Settings() {
     <div className="space-y-6 max-w-4xl">
       <div>
         <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-          Store Settings
+          <SettingsIcon className="text-indigo-600 dark:text-cyan-400" size={24} /> Store Settings
         </h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Configure global store preferences, security passwords, and notification settings.</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          Configure general store preferences, system notifications, and security settings.
+        </p>
       </div>
 
-      <div className="bg-white dark:bg-[#0f172a] p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
-        {/* Theme Settings */}
+      <div className="bg-white dark:bg-[#0f172a] p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-8">
+        {/* Appearance Theme Switcher */}
         <div className="flex items-center justify-between pb-6 border-b border-slate-100 dark:border-slate-800">
           <div>
-            <h3 className="font-extrabold text-slate-900 dark:text-white text-base flex items-center gap-2">
-              {darkMode ? <Moon size={18} className="text-cyan-400" /> : <Sun size={18} className="text-amber-500" />} Theme Preference
-            </h3>
-            <p className="text-xs text-slate-400">Switch between dark mode and light mode aesthetics.</p>
+            <h3 className="font-extrabold text-slate-900 dark:text-white text-base">Dashboard Theme Mode</h3>
+            <p className="text-xs text-slate-400 mt-0.5">Toggle between light theme and dark visual mode.</p>
           </div>
           <button
             onClick={() => setDarkMode(!darkMode)}
-            className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-white text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-white text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-all cursor-pointer"
           >
-            Toggle to {darkMode ? 'Light' : 'Dark'} Mode
+            {darkMode ? <Sun size={16} className="text-amber-400" /> : <Moon size={16} className="text-indigo-600" />}
+            {darkMode ? 'Light Theme' : 'Dark Mode'}
           </button>
         </div>
 
-        {/* Store Profile Form */}
+        {/* General Store Information */}
         <form onSubmit={handleSaveStore} className="space-y-4 pb-6 border-b border-slate-100 dark:border-slate-800">
           <h3 className="font-extrabold text-slate-900 dark:text-white text-base flex items-center gap-2">
-            <SettingsIcon size={18} className="text-indigo-500" /> General Store Information
+            <ShieldCheck size={18} className="text-indigo-600 dark:text-cyan-400" /> Store Profile & General Information
           </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Store Name</label>
               <input
                 type="text"
                 value={storeInfo.storeName}
                 onChange={(e) => setStoreInfo({ ...storeInfo, storeName: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Currency</label>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Display Currency</label>
               <input
                 type="text"
                 value={storeInfo.currency}
                 onChange={(e) => setStoreInfo({ ...storeInfo, currency: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Support Email</label>
+              <input
+                type="email"
+                value={storeInfo.supportEmail}
+                onChange={(e) => setStoreInfo({ ...storeInfo, supportEmail: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none"
               />
             </div>
           </div>
-
-          <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Support Email</label>
-            <input
-              type="email"
-              value={storeInfo.supportEmail}
-              onChange={(e) => setStoreInfo({ ...storeInfo, supportEmail: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
-
-          <div className="pt-1 flex justify-end">
+          <div className="flex justify-end">
             <button
               type="submit"
-              className="flex items-center gap-2 px-6 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md cursor-pointer"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md cursor-pointer"
             >
               <Save size={15} /> Save General Settings
             </button>
@@ -169,33 +178,65 @@ export default function Settings() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Current Password</label>
-              <input
-                type="password"
-                placeholder="••••••••"
-                value={passwordData.currentPassword}
-                onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
+              <div className="relative">
+                <input
+                  type={showCurrentPassword ? 'text' : 'password'}
+                  placeholder="••••••••"
+                  value={passwordData.currentPassword}
+                  onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
+                  className="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowCurrentPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer p-1 transition-colors"
+                  title={showCurrentPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showCurrentPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </div>
+
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">New Password</label>
-              <input
-                type="password"
-                placeholder="••••••••"
-                value={passwordData.newPassword}
-                onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
+              <div className="relative">
+                <input
+                  type={showNewPassword ? 'text' : 'password'}
+                  placeholder="••••••••"
+                  value={passwordData.newPassword}
+                  onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
+                  className="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowNewPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer p-1 transition-colors"
+                  title={showNewPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showNewPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </div>
+
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Confirm New Password</label>
-              <input
-                type="password"
-                placeholder="••••••••"
-                value={passwordData.confirmPassword}
-                onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
+              <div className="relative">
+                <input
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  placeholder="••••••••"
+                  value={passwordData.confirmPassword}
+                  onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
+                  className="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer p-1 transition-colors"
+                  title={showConfirmPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </div>
           </div>
 

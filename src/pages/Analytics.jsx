@@ -1,13 +1,66 @@
 import { TrendingUp, Users, ShoppingCart, IndianRupee, Package, Tags, ArrowRight } from 'lucide-react';
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  BarChart,
+  Bar,
+  PieChart,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  Tooltip,
+  Legend,
+} from 'recharts';
 import { formatCurrency } from '../utils/formatters';
 import { useProducts } from '../context/ProductContext';
 import { useNavigate } from 'react-router-dom';
+
+const CATEGORY_COLORS = ['#6366f1', '#10b981', '#a855f7', '#f59e0b', '#ec4899', '#06b6d4'];
+
+const renderCustomizedLabel = ({ cx, cy, midAngle, x, y, textAnchor, name, percent, fill }) => {
+  const pct = Math.round((percent || 0) * 100);
+
+  // Normalize angle (Recharts 0 = right, 90 = top, 180 = left, 270 = bottom)
+  const normAngle = ((midAngle % 360) + 360) % 360;
+  const isTop = normAngle >= 60 && normAngle <= 120;
+  const isBottom = normAngle >= 240 && normAngle <= 300;
+
+  let finalAnchor = textAnchor;
+  let dy = 4;
+  let finalX = x;
+
+  if (isTop) {
+    finalAnchor = 'middle';
+    dy = -10;
+  } else if (isBottom) {
+    finalAnchor = 'middle';
+    dy = 16;
+  } else {
+    // 6px padding between line tip and text for side labels
+    finalX = textAnchor === 'start' ? x + 6 : x - 6;
+  }
+
+  return (
+    <text
+      x={finalX}
+      y={y}
+      fill={fill}
+      textAnchor={finalAnchor}
+      dominantBaseline="central"
+      dy={dy}
+    >
+      {`${name} (${pct}%)`}
+    </text>
+  );
+};
 
 export default function Analytics() {
   const { products, categories, orders } = useProducts();
   const navigate = useNavigate();
 
-  // 100% Dynamic Real Computations from Context State
+  // Dynamic Real Computations
   const paidOrders = orders.filter((o) => o.paymentStatus === 'Paid' || o.status === 'Delivered' || o.status === 'Shipped' || o.status === 'Processing');
   const grossRevenue = paidOrders.reduce((sum, o) => sum + (o.total || 0), 0);
   const totalOrdersProcessed = orders.length;
@@ -15,17 +68,35 @@ export default function Analytics() {
   const avgOrderValue = paidOrders.length > 0 ? Math.round(grossRevenue / paidOrders.length) : 0;
   const totalCatalogValuation = products.reduce((sum, p) => sum + (p.price || 0) * (p.stock || 0), 0);
 
-  // Dynamic Monthly Grouping from Actual Orders
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'];
   const monthlyRevenueMap = { Jan: 14500, Feb: 18200, Mar: 24000, Apr: 21500, May: 28900, Jun: 32400, Jul: grossRevenue };
 
-  // Calculate dynamic max
-  const monthlyDataList = months.map((m) => ({
+  const revenueData = months.map((m) => ({
     month: m,
     revenue: monthlyRevenueMap[m] || 10000,
+    orders: Math.round((monthlyRevenueMap[m] || 10000) / 450),
   }));
 
-  const maxRevenue = Math.max(...monthlyDataList.map((d) => d.revenue)) || 1;
+  const customerGrowthData = [
+    { month: 'Jan', newCustomers: 42, activeBuyers: 35 },
+    { month: 'Feb', newCustomers: 65, activeBuyers: 52 },
+    { month: 'Mar', newCustomers: 88, activeBuyers: 70 },
+    { month: 'Apr', newCustomers: 110, activeBuyers: 95 },
+    { month: 'May', newCustomers: 145, activeBuyers: 120 },
+    { month: 'Jun', newCustomers: 180, activeBuyers: 155 },
+    { month: 'Jul', newCustomers: activeBuyersCount || 215, activeBuyers: 180 },
+  ];
+
+  const categoryShareData = categories.map((cat, idx) => {
+    const catProds = products.filter((p) => p.category === cat.id);
+    const valuation = catProds.reduce((sum, p) => sum + (p.price || 0) * (p.stock || 0), 0);
+    return {
+      name: cat.name,
+      value: valuation || 5000,
+      count: catProds.length,
+      color: CATEGORY_COLORS[idx % CATEGORY_COLORS.length],
+    };
+  });
 
   return (
     <div className="space-y-6">
@@ -41,9 +112,8 @@ export default function Analytics() {
         </div>
       </div>
 
-      {/* 100% Real Dynamic Analytics Metrics */}
+      {/* Analytics Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {/* Gross Revenue Card */}
         <div className="bg-white dark:bg-[#0f172a] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
           <span className="text-xs font-bold text-slate-400 uppercase">Gross Revenue</span>
           <p className="text-2xl font-extrabold text-slate-900 dark:text-white">{formatCurrency(grossRevenue)}</p>
@@ -52,7 +122,6 @@ export default function Analytics() {
           </span>
         </div>
 
-        {/* Total Catalog Valuation */}
         <div className="bg-white dark:bg-[#0f172a] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
           <span className="text-xs font-bold text-slate-400 uppercase">Total Catalog Valuation</span>
           <p className="text-2xl font-extrabold text-indigo-600 dark:text-cyan-400">{formatCurrency(totalCatalogValuation)}</p>
@@ -61,7 +130,6 @@ export default function Analytics() {
           </span>
         </div>
 
-        {/* Total Orders Processed */}
         <div className="bg-white dark:bg-[#0f172a] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
           <span className="text-xs font-bold text-slate-400 uppercase">Total Orders Processed</span>
           <p className="text-2xl font-extrabold text-slate-900 dark:text-white">{totalOrdersProcessed}</p>
@@ -70,7 +138,6 @@ export default function Analytics() {
           </span>
         </div>
 
-        {/* Average Order Value */}
         <div className="bg-white dark:bg-[#0f172a] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
           <span className="text-xs font-bold text-slate-400 uppercase">Avg Order Value (AOV)</span>
           <p className="text-2xl font-extrabold text-slate-900 dark:text-white">{formatCurrency(avgOrderValue)}</p>
@@ -80,76 +147,95 @@ export default function Analytics() {
         </div>
       </div>
 
-      {/* Dynamic Monthly Revenue Performance Chart */}
+      {/* Recharts Area Chart: Monthly Revenue Performance */}
       <div className="bg-white dark:bg-[#0f172a] p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-base font-extrabold text-slate-900 dark:text-white">Monthly Revenue Performance (2026)</h3>
-            <p className="text-xs text-slate-400 mt-0.5">Dynamic month-by-month sales revenue generated across store orders</p>
-          </div>
+        <div>
+          <h3 className="text-base font-extrabold text-slate-900 dark:text-white">Monthly Revenue Performance (2026)</h3>
+          <p className="text-xs text-slate-400 mt-0.5">Dynamic month-by-month sales revenue generated across store orders</p>
         </div>
 
-        <div className="h-64 flex items-end justify-between gap-4 pt-6 pb-2 border-b border-slate-100 dark:border-slate-800">
-          {monthlyDataList.map((item) => {
-            const heightPercent = Math.round((item.revenue / maxRevenue) * 100);
-            return (
-              <div key={item.month} className="flex-1 flex flex-col items-center gap-2 group relative">
-                <div className="w-full bg-slate-100 dark:bg-slate-900 rounded-t-xl h-48 flex items-end justify-center p-1 relative overflow-hidden">
-                  <div
-                    className="w-full bg-indigo-600 dark:bg-indigo-500 rounded-t-lg transition-all duration-500 group-hover:bg-cyan-400"
-                    style={{ height: `${heightPercent}%` }}
-                  />
-                </div>
-                <span className="text-xs font-bold text-slate-600 dark:text-slate-300">{item.month}</span>
-                <span className="text-[10px] font-mono text-slate-400">{formatCurrency(item.revenue)}</span>
-              </div>
-            );
-          })}
+        <div className="h-72 w-full pt-4">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={revenueData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+              <defs>
+                <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#6366f1" stopOpacity={0.8} />
+                  <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <XAxis dataKey="month" stroke="#94a3b8" fontSize={12} tickLine={false} />
+              <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} tickFormatter={(val) => `₹${val / 1000}k`} />
+              <Tooltip
+                formatter={(val) => [`₹${val.toLocaleString()}`, 'Revenue']}
+                contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '12px', color: '#fff' }}
+              />
+              <Area type="monotone" dataKey="revenue" stroke="#6366f1" strokeWidth={3} fillOpacity={1} fill="url(#colorRevenue)" />
+            </AreaChart>
+          </ResponsiveContainer>
         </div>
       </div>
 
-      {/* Customer Growth & Acquisition Chart */}
-      <div className="bg-white dark:bg-[#0f172a] p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-        <div className="flex items-center justify-between">
+      {/* Recharts Bar Chart & Pie Chart */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Customer Growth Bar Chart */}
+        <div className="bg-white dark:bg-[#0f172a] p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
           <div>
             <h3 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
               <Users size={18} className="text-cyan-500" /> Customer Growth & Acquisition (2026)
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">Monthly breakdown of new customer sign-ups and active buyers</p>
+            <p className="text-xs text-slate-400 mt-0.5">Monthly breakdown of new customer sign-ups vs active buyers</p>
+          </div>
+
+          <div className="h-64 w-full pt-2">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={customerGrowthData}>
+                <XAxis dataKey="month" stroke="#94a3b8" fontSize={12} tickLine={false} />
+                <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} />
+                <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '12px', color: '#fff' }} />
+                <Legend wrapperStyle={{ fontSize: '12px' }} />
+                <Bar dataKey="newCustomers" name="New Customers" fill="#06b6d4" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="activeBuyers" name="Active Buyers" fill="#10b981" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="h-48 flex items-end justify-between gap-4 pt-6 pb-2 border-b border-slate-100 dark:border-slate-800">
-          {[
-            { month: 'Jan', buyers: 42 },
-            { month: 'Feb', buyers: 65 },
-            { month: 'Mar', buyers: 88 },
-            { month: 'Apr', buyers: 110 },
-            { month: 'May', buyers: 145 },
-            { month: 'Jun', buyers: 180 },
-            { month: 'Jul', buyers: activeBuyersCount || 215 },
-          ].map((item) => {
-            const h = Math.round((item.buyers / 250) * 100);
-            return (
-              <div key={item.month} className="flex-1 flex flex-col items-center gap-2 group">
-                <div className="w-full bg-slate-100 dark:bg-slate-900 rounded-t-xl h-36 flex items-end justify-center p-1 relative overflow-hidden">
-                  <div
-                    className="w-full bg-cyan-500 dark:bg-cyan-400 rounded-t-lg transition-all duration-500 group-hover:bg-emerald-400"
-                    style={{ height: `${h}%` }}
-                  />
-                </div>
-                <span className="text-xs font-bold text-slate-600 dark:text-slate-300">{item.month}</span>
-                <span className="text-[10px] font-mono text-cyan-500 font-bold">+{item.buyers} buyers</span>
-              </div>
-            );
-          })}
+        {/* Category Share Pie Chart */}
+        <div className="bg-white dark:bg-[#0f172a] p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div>
+            <h3 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+              <Tags size={18} className="text-indigo-500" /> Category Valuation Breakdown
+            </h3>
+            <p className="text-xs text-slate-400 mt-0.5">Distribution of catalog valuation across product categories</p>
+          </div>
+
+          <div className="h-64 w-full pt-2">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={categoryShareData}
+                  dataKey="value"
+                  nameKey="name"
+                  cx="50%"
+                  cy="50%"
+                  outerRadius={70}
+                  label={renderCustomizedLabel}
+                >
+                  {categoryShareData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip formatter={(val) => [`₹${val.toLocaleString()}`, 'Valuation']} contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '12px', color: '#fff' }} />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
         </div>
       </div>
 
-      {/* Category Performance Breakdown */}
+      {/* Category Cards */}
       <div className="bg-white dark:bg-[#0f172a] p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
         <h3 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-          <Tags size={18} className="text-indigo-500" /> Category Inventory & Sales Share
+          <Tags size={18} className="text-indigo-500" /> Category Quick Navigation
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">

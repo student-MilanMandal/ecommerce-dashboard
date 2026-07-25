@@ -1,4 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react';
+import { useDispatch } from 'react-redux';
+import { loginSuccess, logoutUser, updateUserProfile } from '../redux/slices/authSlice';
 
 const AuthContext = createContext();
 
@@ -16,6 +18,8 @@ function generateAvatarUrl(name) {
 }
 
 export function AuthProvider({ children }) {
+  const dispatch = useDispatch();
+
   const [user, setUser] = useState(() => {
     const savedUser = localStorage.getItem('emart_user');
     if (savedUser) {
@@ -92,9 +96,7 @@ export function AuthProvider({ children }) {
 
         setUser(loggedUser);
         setIsAuthenticated(true);
-        localStorage.setItem('emart_auth_token', 'active_session_token_99');
-        localStorage.setItem('emart_user', JSON.stringify(loggedUser));
-        localStorage.setItem('ecom_user_profile', JSON.stringify(loggedUser));
+        dispatch(loginSuccess(loggedUser));
         resolve({ success: true, user: loggedUser });
       }, 100);
     });
@@ -103,9 +105,7 @@ export function AuthProvider({ children }) {
   const logout = () => {
     setIsAuthenticated(false);
     setUser(null);
-    localStorage.removeItem('emart_auth_token');
-    localStorage.removeItem('emart_user');
-    localStorage.removeItem('ecom_user_profile');
+    dispatch(logoutUser());
   };
 
   const updateAuthUser = (updatedFields) => {
@@ -114,8 +114,7 @@ export function AuthProvider({ children }) {
       if (!next.avatar && next.name) {
         next.avatar = generateAvatarUrl(next.name);
       }
-      localStorage.setItem('emart_user', JSON.stringify(next));
-      localStorage.setItem('ecom_user_profile', JSON.stringify(next));
+      dispatch(updateUserProfile(next));
       return next;
     });
   };

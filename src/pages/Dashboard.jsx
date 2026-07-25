@@ -1,4 +1,5 @@
-import { FaBoxes, FaRupeeSign, FaExclamationTriangle, FaTags } from 'react-icons/fa';
+import { useState, useEffect } from 'react';
+import { FaRupeeSign, FaShoppingCart, FaBoxOpen, FaUsers, FaExclamationTriangle } from 'react-icons/fa';
 import {
   Package,
   Tags,
@@ -7,7 +8,6 @@ import {
   ArrowRight,
   ShieldCheck,
   Zap,
-  IndianRupee,
   Activity,
   Boxes,
   PlusCircle,
@@ -18,6 +18,7 @@ import { useProducts } from '../context/ProductContext';
 import { useAuth } from '../context/AuthContext';
 import StatCard from '../components/common/StatCard';
 import StockBadge from '../components/common/StockBadge';
+import { formatTimeAgo } from '../utils/formatters';
 
 const CATEGORY_COLOR_MAP = {
   electronics: {
@@ -113,7 +114,7 @@ export default function Dashboard() {
           value={`₹${totalRevenue.toLocaleString()}`}
           subtext="From paid orders"
           trend={true}
-          icon={IndianRupee}
+          icon={() => <FaRupeeSign size={20} />}
           colorScheme="emerald"
           onClick={() => navigate('/analytics')}
         />
@@ -123,7 +124,7 @@ export default function Dashboard() {
           value={totalOrders}
           subtext="Active customer orders"
           trend={true}
-          icon={Boxes}
+          icon={() => <FaShoppingCart size={20} />}
           colorScheme="blue"
           onClick={() => navigate('/orders')}
         />
@@ -132,7 +133,7 @@ export default function Dashboard() {
           title="Total Products"
           value={totalProducts}
           subtext="Active in catalog"
-          icon={Package}
+          icon={() => <FaBoxOpen size={20} />}
           colorScheme="indigo"
           onClick={() => navigate('/products')}
         />
@@ -141,7 +142,7 @@ export default function Dashboard() {
           title="Total Customers"
           value={totalCustomers}
           subtext="Registered & active buyers"
-          icon={Activity}
+          icon={() => <FaUsers size={20} />}
           colorScheme="purple"
           onClick={() => navigate('/customers')}
         />
@@ -150,7 +151,7 @@ export default function Dashboard() {
           title="Stock Warnings"
           value={totalLowStockAlerts}
           subtext={`${outOfStockProducts.length} out, ${lowStockProducts.length} low`}
-          icon={AlertTriangle}
+          icon={() => <FaExclamationTriangle size={20} />}
           colorScheme="rose"
           onClick={() => navigate('/inventory')}
         />
@@ -318,7 +319,7 @@ export default function Dashboard() {
                         {act.details}
                       </p>
                       <span className="text-[11px] text-slate-400 font-mono mt-1 block">
-                        {act.time}
+                        {formatTimeAgo(act.createdAt || act.id, act.time)}
                       </span>
                     </div>
                   </div>

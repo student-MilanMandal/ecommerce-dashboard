@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Bell, CheckCheck, Trash2, X, Package, AlertTriangle, Info, Tag } from 'lucide-react';
+import { formatTimeAgo, sortNotifications } from '../../utils/formatters';
 
 export default function NotificationDrawer({
   isOpen,
@@ -10,7 +11,14 @@ export default function NotificationDrawer({
   onClearAll,
 }) {
   const [filter, setFilter] = useState('all');
+  const [, setTick] = useState(0);
   const drawerRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const timer = setInterval(() => setTick((t) => t + 1), 10000);
+    return () => clearInterval(timer);
+  }, [isOpen]);
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -28,7 +36,8 @@ export default function NotificationDrawer({
 
   if (!isOpen) return null;
 
-  const filteredNotifications = notifications.filter((item) => {
+  const sortedNotifications = sortNotifications(notifications);
+  const filteredNotifications = sortedNotifications.filter((item) => {
     if (filter === 'unread') return !item.read;
     return true;
   });
@@ -171,7 +180,7 @@ export default function NotificationDrawer({
                     {n.title}
                   </h4>
                   <span className="text-[10px] text-slate-400 shrink-0">
-                    {n.time}
+                    {formatTimeAgo(n.createdAt || n.id, n.time)}
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">

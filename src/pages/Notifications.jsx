@@ -1,8 +1,18 @@
+import { useState, useEffect } from 'react';
 import { Bell, CheckCheck, Trash2, AlertTriangle, Package, ShoppingBag } from 'lucide-react';
 import { useProducts } from '../context/ProductContext';
+import { formatTimeAgo, sortNotifications } from '../utils/formatters';
 
 export default function Notifications() {
   const { notifications, markNotificationAsRead, markAllNotificationsAsRead, clearAllNotifications } = useProducts();
+  const [, setTick] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => setTick((t) => t + 1), 10000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const sortedNotifications = sortNotifications(notifications);
 
   return (
     <div className="space-y-6">
@@ -36,14 +46,14 @@ export default function Notifications() {
       </div>
 
       <div className="space-y-3">
-        {notifications.length === 0 ? (
+        {sortedNotifications.length === 0 ? (
           <div className="p-12 text-center bg-white dark:bg-[#0f172a] rounded-2xl border border-slate-200 dark:border-slate-800">
             <Bell size={36} className="text-slate-400 mx-auto mb-2" />
             <h3 className="font-bold text-slate-800 dark:text-white">No notifications</h3>
             <p className="text-xs text-slate-400">You are all caught up!</p>
           </div>
         ) : (
-          notifications.map((n) => (
+          sortedNotifications.map((n) => (
             <div
               key={n.id}
               onClick={() => markNotificationAsRead(n.id)}
@@ -60,7 +70,9 @@ export default function Notifications() {
                 <div>
                   <h4 className="font-extrabold text-slate-900 dark:text-white text-sm">{n.title}</h4>
                   <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{n.message}</p>
-                  <span className="text-[11px] font-mono text-slate-400 mt-1 block">{n.time}</span>
+                  <span className="text-[11px] font-mono text-slate-400 mt-1 block">
+                    {formatTimeAgo(n.createdAt || n.id, n.time)}
+                  </span>
                 </div>
               </div>
 

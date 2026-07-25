@@ -1,6 +1,4 @@
 import { BrowserRouter } from 'react-router-dom';
-import { Provider } from 'react-redux';
-import store from './redux/store';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
@@ -11,21 +9,19 @@ import AppRoutes from './routes/AppRoutes';
 
 function App() {
   return (
-    <Provider store={store}>
-      <AuthProvider>
-        <ThemeProvider>
-          <ToastProvider>
-            <ProductProvider>
-              <AppLoader />
-              <CustomCursor />
-              <BrowserRouter>
-                <AppRoutes />
-              </BrowserRouter>
-            </ProductProvider>
-          </ToastProvider>
-        </ThemeProvider>
-      </AuthProvider>
-    </Provider>
+    <AuthProvider>
+      <ThemeProvider>
+        <ToastProvider>
+          <ProductProvider>
+            <AppLoader />
+            <CustomCursor />
+            <BrowserRouter>
+              <AppRoutes />
+            </BrowserRouter>
+          </ProductProvider>
+        </ToastProvider>
+      </ThemeProvider>
+    </AuthProvider>
   );
 }
 

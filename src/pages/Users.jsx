@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { UserCheck, Shield, Mail, Key, Plus, Pencil, Trash2, X, Check } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
+import { useProducts } from '../context/ProductContext';
 import ConfirmModal from '../components/modals/ConfirmModal';
 
 const INITIAL_USERS = [
@@ -15,6 +16,7 @@ export default function Users() {
   const [editingUser, setEditingUser] = useState(null);
   const [deleteId, setDeleteId] = useState(null);
   const { showSuccess } = useToast();
+  const { addNotification, addActivity } = useProducts();
 
   const [formData, setFormData] = useState({
     name: '',
@@ -43,6 +45,8 @@ export default function Users() {
         prev.map((u) => (u.id === editingUser.id ? { ...u, ...formData } : u))
       );
       showSuccess(`Admin user "${formData.name}" updated successfully!`);
+      if (addActivity) addActivity('User Updated', `Updated admin user "${formData.name}" (${formData.role})`);
+      if (addNotification) addNotification('Admin User Updated', `Admin account "${formData.name}" details updated.`, 'info');
     } else {
       const newUser = {
         ...formData,
@@ -50,13 +54,20 @@ export default function Users() {
       };
       setUsers((prev) => [...prev, newUser]);
       showSuccess(`New admin user "${formData.name}" added!`);
+      if (addActivity) addActivity('User Created', `Created admin user "${formData.name}" (${formData.role})`);
+      if (addNotification) addNotification('New Admin User', `Admin user "${formData.name}" was added.`, 'info');
     }
     setIsModalOpen(false);
   };
 
   const handleDeleteConfirm = () => {
+    const target = users.find((u) => u.id === deleteId);
     setUsers((prev) => prev.filter((u) => u.id !== deleteId));
     showSuccess('Admin user account removed.');
+    if (target) {
+      if (addActivity) addActivity('User Deleted', `Removed admin user "${target.name}"`);
+      if (addNotification) addNotification('Admin User Removed', `Admin account "${target.name}" was removed.`, 'warning');
+    }
     setDeleteId(null);
   };
 

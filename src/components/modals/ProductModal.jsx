@@ -1,27 +1,38 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { useForm } from 'react-hook-form';
 import { X, Sparkles, Image as ImageIcon, IndianRupee, Layers, Tag, Check } from 'lucide-react';
 import { useProducts } from '../../context/ProductContext';
 
 export default function ProductModal({ isOpen, onClose, product = null, onSave }) {
   const { categories } = useProducts();
+  const [imagePreviewError, setImagePreviewError] = useState(false);
 
-  const [formData, setFormData] = useState({
-    name: '',
-    sku: '',
-    category: 'electronics',
-    price: '',
-    stock: '',
-    image: '',
-    description: '',
-    status: 'active',
+  const {
+    register,
+    handleSubmit: handleHookSubmit,
+    setValue,
+    watch,
+    reset,
+    formState: { errors },
+  } = useForm({
+    defaultValues: {
+      name: '',
+      sku: '',
+      category: 'electronics',
+      price: '',
+      stock: '',
+      image: '',
+      description: '',
+      status: 'active',
+    },
   });
 
-  const [imagePreviewError, setImagePreviewError] = useState(false);
+  const watchImage = watch('image');
 
   useEffect(() => {
     if (product) {
-      setFormData({
+      reset({
         name: product.name || '',
         sku: product.sku || '',
         category: product.category || 'electronics',
@@ -32,7 +43,7 @@ export default function ProductModal({ isOpen, onClose, product = null, onSave }
         status: product.status || 'active',
       });
     } else {
-      setFormData({
+      reset({
         name: '',
         sku: `PROD-${Math.random().toString(36).substring(2, 6).toUpperCase()}`,
         category: categories[0]?.id || 'electronics',
@@ -44,13 +55,16 @@ export default function ProductModal({ isOpen, onClose, product = null, onSave }
       });
     }
     setImagePreviewError(false);
-  }, [product, isOpen, categories]);
+  }, [product, isOpen, categories, reset]);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onSave(formData);
+  const onSubmitForm = (data) => {
+    onSave({
+      ...data,
+      price: Number(data.price),
+      stock: Number(data.stock),
+    });
     onClose();
   };
 
@@ -58,12 +72,12 @@ export default function ProductModal({ isOpen, onClose, product = null, onSave }
     const placeholderImages = [
       'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&auto=format&fit=crop&q=80',
       'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=500&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=500&auto=format&fit=crop&q=80',
       'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1583394838336-acd977736f90?w=500&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=500&auto=format&fit=crop&q=80',
     ];
-    const randomImg = placeholderImages[Math.floor(Math.random() * placeholderImages.length)];
-    setFormData((prev) => ({ ...prev, image: randomImg }));
+    const rand = placeholderImages[Math.floor(Math.random() * placeholderImages.length)];
+    setValue('image', rand);
     setImagePreviewError(false);
   };
 
@@ -81,7 +95,7 @@ export default function ProductModal({ isOpen, onClose, product = null, onSave }
                 {product ? 'Edit Product' : 'Add New Product'}
               </h2>
               <p className="text-xs text-slate-400">
-                {product ? `SKU: ${formData.sku}` : 'Fill in the details to add product to catalog'}
+                {product ? `SKU: ${watch('sku')}` : 'Fill in the details to add product to catalog'}
               </p>
             </div>
           </div>
@@ -94,7 +108,7 @@ export default function ProductModal({ isOpen, onClose, product = null, onSave }
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4 flex-1 custom-scrollbar">
+        <form onSubmit={handleHookSubmit(onSubmitForm)} className="p-6 overflow-y-auto space-y-4 flex-1 custom-scrollbar">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
@@ -102,12 +116,11 @@ export default function ProductModal({ isOpen, onClose, product = null, onSave }
               </label>
               <input
                 type="text"
-                required
                 placeholder="e.g., Smart Wireless Earbuds Pro"
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                {...register('name', { required: 'Product name is required' })}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm text-slate-800 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
               />
+              {errors.name && <p className="text-[11px] text-rose-500 mt-1">{errors.name.message}</p>}
             </div>
 
             <div>
@@ -116,8 +129,7 @@ export default function ProductModal({ isOpen, onClose, product = null, onSave }
               </label>
               <input
                 type="text"
-                value={formData.sku}
-                onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
+                {...register('sku')}
                 placeholder="e.g. PROD-ELE-101"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm text-slate-800 dark:text-white uppercase focus:ring-2 focus:ring-indigo-500 outline-none transition-all font-mono"
               />
@@ -128,8 +140,7 @@ export default function ProductModal({ isOpen, onClose, product = null, onSave }
                 Category <span className="text-rose-500">*</span>
               </label>
               <select
-                value={formData.category}
-                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                {...register('category')}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm text-slate-800 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all capitalize"
               >
                 {categories.map((cat) => (
@@ -149,14 +160,13 @@ export default function ProductModal({ isOpen, onClose, product = null, onSave }
                 <input
                   type="number"
                   step="0.01"
-                  required
                   min="0"
                   placeholder="0.00"
-                  value={formData.price}
-                  onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                  {...register('price', { required: 'Price is required' })}
                   className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm text-slate-800 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
                 />
               </div>
+              {errors.price && <p className="text-[11px] text-rose-500 mt-1">{errors.price.message}</p>}
             </div>
 
             <div>
@@ -167,14 +177,13 @@ export default function ProductModal({ isOpen, onClose, product = null, onSave }
                 <Layers size={15} className="absolute left-3.5 top-3 text-slate-400" />
                 <input
                   type="number"
-                  required
                   min="0"
                   placeholder="0"
-                  value={formData.stock}
-                  onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
+                  {...register('stock', { required: 'Stock quantity is required' })}
                   className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm text-slate-800 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
                 />
               </div>
+              {errors.stock && <p className="text-[11px] text-rose-500 mt-1">{errors.stock.message}</p>}
             </div>
           </div>
 
@@ -196,18 +205,14 @@ export default function ProductModal({ isOpen, onClose, product = null, onSave }
               <input
                 type="url"
                 placeholder="https://images.unsplash.com/..."
-                value={formData.image}
-                onChange={(e) => {
-                  setFormData({ ...formData, image: e.target.value });
-                  setImagePreviewError(false);
-                }}
+                {...register('image')}
                 className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm text-slate-800 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
               />
 
               <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 overflow-hidden">
-                {formData.image && !imagePreviewError ? (
+                {watchImage && !imagePreviewError ? (
                   <img
-                    src={formData.image}
+                    src={watchImage}
                     alt="Preview"
                     onError={() => setImagePreviewError(true)}
                     className="w-full h-full object-cover"
@@ -226,8 +231,7 @@ export default function ProductModal({ isOpen, onClose, product = null, onSave }
             <textarea
               rows={3}
               placeholder="Provide a detailed description of features..."
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              {...register('description')}
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm text-slate-800 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all resize-none"
             />
           </div>

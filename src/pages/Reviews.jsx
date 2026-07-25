@@ -11,7 +11,7 @@ const INITIAL_REVIEWS = [
 ];
 
 export default function Reviews() {
-  const { products } = useProducts();
+  const { products, addNotification, addActivity } = useProducts();
   const { showSuccess } = useToast();
 
   const [reviews, setReviews] = useState(INITIAL_REVIEWS);
@@ -38,8 +38,13 @@ export default function Reviews() {
   });
 
   const handleStatusChange = (id, newStatus) => {
+    const target = reviews.find((r) => r.id === id);
     setReviews((prev) => prev.map((r) => (r.id === id ? { ...r, status: newStatus } : r)));
     showSuccess(`Review marked as ${newStatus}`);
+    if (target) {
+      if (addActivity) addActivity('Review Status', `Marked review for "${target.product}" as ${newStatus}`);
+      if (addNotification) addNotification('Review Status Changed', `Review for "${target.product}" set to ${newStatus}.`, 'info');
+    }
   };
 
   const handleAddReview = (e) => {
@@ -58,13 +63,20 @@ export default function Reviews() {
 
     setReviews((prev) => [newRev, ...prev]);
     showSuccess(`Review posted for "${newRev.product}"!`);
+    if (addActivity) addActivity('Review Posted', `New ${newRev.rating}-star review for "${newRev.product}"`);
+    if (addNotification) addNotification('New Review', `New ${newRev.rating}-star review posted for "${newRev.product}".`, 'info');
     setIsModalOpen(false);
     setFormData({ productId: products[0]?.id || 101, user: '', rating: 5, comment: '', status: 'Approved' });
   };
 
   const handleDeleteConfirm = () => {
+    const target = reviews.find((r) => r.id === deleteId);
     setReviews((prev) => prev.filter((r) => r.id !== deleteId));
     showSuccess('Review deleted');
+    if (target) {
+      if (addActivity) addActivity('Review Deleted', `Removed review for "${target.product}"`);
+      if (addNotification) addNotification('Review Deleted', `Review for "${target.product}" was removed.`, 'warning');
+    }
     setDeleteId(null);
   };
 

@@ -59,7 +59,7 @@ export default function CategoryCard({
       <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 space-y-3.5">
         <div className="grid grid-cols-2 gap-3 text-sm">
           <div className="bg-slate-50 dark:bg-slate-900/80 p-3 rounded-xl border border-slate-100 dark:border-slate-800/60">
-            <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block flex items-center gap-1">
+            <span className="text-xs text-slate-400 font-bold uppercase tracking-wider flex items-center gap-1">
               <Package size={13} className="text-indigo-500" /> Products
             </span>
             <span className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-0.5 block">
@@ -68,7 +68,7 @@ export default function CategoryCard({
           </div>
 
           <div className="bg-slate-50 dark:bg-slate-900/80 p-3 rounded-xl border border-slate-100 dark:border-slate-800/60">
-            <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block flex items-center gap-1">
+            <span className="text-xs text-slate-400 font-bold uppercase tracking-wider flex items-center gap-1">
               <IndianRupee size={13} className="text-emerald-500" /> Stock Value
             </span>
             <span className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-0.5 block">

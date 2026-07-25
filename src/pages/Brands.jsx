@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus, Tag, Search, Pencil, Trash2, Globe, Sparkles, Building2 } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
+import { useProducts } from '../context/ProductContext';
 import ConfirmModal from '../components/modals/ConfirmModal';
 
 const INITIAL_BRANDS = [
@@ -76,6 +77,7 @@ export default function Brands() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
   const { showSuccess } = useToast();
+  const { addNotification, addActivity } = useProducts();
 
   const [formData, setFormData] = useState({
     name: '',
@@ -116,17 +118,26 @@ export default function Brands() {
         prev.map((b) => (b.id === editingBrand.id ? { ...b, ...formData } : b))
       );
       showSuccess(`Brand "${formData.name}" updated`);
+      if (addActivity) addActivity('Brand Updated', `Updated brand "${formData.name}"`);
+      if (addNotification) addNotification('Brand Updated', `Brand "${formData.name}" profile modified.`, 'category');
     } else {
       const newBrand = { ...formData, id: `b-${Date.now()}`, productsCount: 0 };
       setBrands((prev) => [newBrand, ...prev]);
       showSuccess(`Brand "${formData.name}" created`);
+      if (addActivity) addActivity('Brand Created', `Created brand "${formData.name}"`);
+      if (addNotification) addNotification('New Brand Added', `Brand "${formData.name}" was added to catalog.`, 'category');
     }
     setIsModalOpen(false);
   };
 
   const handleDelete = () => {
+    const target = brands.find((b) => b.id === deleteId);
     setBrands((prev) => prev.filter((b) => b.id !== deleteId));
     showSuccess('Brand profile deleted');
+    if (target) {
+      if (addActivity) addActivity('Brand Deleted', `Deleted brand "${target.name}"`);
+      if (addNotification) addNotification('Brand Removed', `Brand "${target.name}" was removed from catalog.`, 'warning');
+    }
     setDeleteId(null);
   };
 
