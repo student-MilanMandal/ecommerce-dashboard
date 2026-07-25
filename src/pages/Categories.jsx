@@ -98,7 +98,7 @@ export default function Categories() {
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2.5">
             Categories Management
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
+            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 whitespace-nowrap shrink-0 inline-flex items-center">
               {categories.length} active
             </span>
           </h1>
@@ -119,23 +119,23 @@ export default function Categories() {
       </div>
 
       {/* Spacious, Clean & Elegant Search & Filter Controls */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
         {/* Left: Search Input */}
-        <div className="relative flex-1 max-w-md">
+        <div className="relative flex-1 max-w-md w-full">
           <Search size={18} className="absolute left-3.5 top-3 text-slate-400" />
           <input
             type="text"
             placeholder="Search categories by title or description..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-white dark:bg-[#0f172a] pl-10 pr-4 py-2.5 rounded-2xl text-sm font-semibold text-slate-900 dark:text-white placeholder-slate-400 border border-slate-200 dark:border-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all"
+            className="w-full bg-white dark:bg-[#0f172a] pl-10 pr-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-slate-900 dark:text-white placeholder-slate-400 border border-slate-200 dark:border-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all"
           />
         </div>
 
         {/* Right: Filter Pills, Sort Dropdown & View Mode Switcher */}
-        <div className="flex flex-wrap items-center gap-3 justify-between md:justify-end">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 justify-between md:justify-end w-full md:w-auto">
           {/* Filter Pills */}
-          <div className="flex items-center bg-white dark:bg-[#0f172a] p-1 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div className="flex items-center bg-white dark:bg-[#0f172a] p-1 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto custom-scrollbar flex-nowrap max-w-full shrink-0">
             {[
               { id: 'all', label: 'All Categories' },
               { id: 'populated', label: 'With Products' },
@@ -144,7 +144,7 @@ export default function Categories() {
               <button
                 key={tab.id}
                 onClick={() => setActiveFilter(tab.id)}
-                className={`px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+                className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
                   activeFilter === tab.id
                     ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25'
                     : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -155,44 +155,47 @@ export default function Categories() {
             ))}
           </div>
 
-          {/* Sort Dropdown */}
-          <div className="flex items-center gap-2 bg-white dark:bg-[#0f172a] px-3.5 py-2 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm text-sm font-semibold text-slate-700 dark:text-slate-300">
-            <Filter size={15} className="text-slate-400" />
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="bg-transparent text-sm font-bold text-slate-800 dark:text-white focus:outline-none cursor-pointer"
-            >
-              <option value="products" className="dark:bg-slate-900">Sort: Most Products</option>
-              <option value="value" className="dark:bg-slate-900">Sort: Highest Stock Value</option>
-              <option value="name" className="dark:bg-slate-900">Sort: Name (A-Z)</option>
-            </select>
-          </div>
+          {/* Sort Dropdown & View Mode */}
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Sort Dropdown */}
+            <div className="flex items-center gap-1.5 bg-white dark:bg-[#0f172a] px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
+              <Filter size={14} className="text-slate-400 shrink-0" />
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="bg-transparent text-xs sm:text-sm font-bold text-slate-800 dark:text-white focus:outline-none cursor-pointer"
+              >
+                <option value="products" className="dark:bg-slate-900">Sort: Most Products</option>
+                <option value="value" className="dark:bg-slate-900">Sort: Highest Value</option>
+                <option value="name" className="dark:bg-slate-900">Sort: Name (A-Z)</option>
+              </select>
+            </div>
 
-          {/* View Mode Toggle */}
-          <div className="flex items-center bg-white dark:bg-[#0f172a] p-1 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <button
-              onClick={() => setViewMode('grid')}
-              className={`p-2 rounded-xl transition-colors cursor-pointer ${
-                viewMode === 'grid'
-                  ? 'bg-indigo-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
-              }`}
-              title="Grid View"
-            >
-              <Grid size={16} />
-            </button>
-            <button
-              onClick={() => setViewMode('table')}
-              className={`p-2 rounded-xl transition-colors cursor-pointer ${
-                viewMode === 'table'
-                  ? 'bg-indigo-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
-              }`}
-              title="Table View"
-            >
-              <List size={16} />
-            </button>
+            {/* View Mode Toggle */}
+            <div className="flex items-center bg-white dark:bg-[#0f172a] p-1 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+              <button
+                onClick={() => setViewMode('grid')}
+                className={`p-1.5 sm:p-2 rounded-xl transition-colors cursor-pointer ${
+                  viewMode === 'grid'
+                    ? 'bg-indigo-600 text-white shadow-md'
+                    : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                }`}
+                title="Grid View"
+              >
+                <Grid size={16} />
+              </button>
+              <button
+                onClick={() => setViewMode('table')}
+                className={`p-1.5 sm:p-2 rounded-xl transition-colors cursor-pointer ${
+                  viewMode === 'table'
+                    ? 'bg-indigo-600 text-white shadow-md'
+                    : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                }`}
+                title="Table View"
+              >
+                <List size={16} />
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -205,7 +208,7 @@ export default function Categories() {
           <p className="text-xs text-slate-400">Try clearing your search query or filters.</p>
         </div>
       ) : viewMode === 'grid' ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           {filteredCategories.map((cat) => (
             <CategoryCard
               key={cat.id}

@@ -72,35 +72,35 @@ export default function Topbar({ sidebarOpen, setSidebarOpen, globalSearch, setG
   };
 
   return (
-    <header className="h-16 bg-white/90 dark:bg-[#0f172a]/90 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between px-4 sm:px-6 sticky top-0 z-30 transition-colors">
+    <header className="h-16 bg-white/90 dark:bg-[#0f172a]/90 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between px-3 sm:px-6 sticky top-0 z-30 transition-colors">
       {/* Left: Mobile Toggle & Global Search */}
-      <div className="flex items-center gap-3 sm:gap-4 flex-1 max-w-xl">
+      <div className="flex items-center gap-2 sm:gap-4 flex-1 min-w-0 max-w-xl pr-2">
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+          className="p-2 sm:p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer shrink-0"
           title="Toggle Navigation"
         >
           <Menu size={20} />
         </button>
 
-        <div className="relative w-full max-w-xs sm:max-w-md">
-          <Search size={18} className="absolute left-3.5 top-3 text-slate-400" />
+        <div className="relative flex-1 max-w-[200px] xs:max-w-[260px] sm:max-w-md">
+          <Search size={16} className="absolute left-3 top-3 text-slate-400 shrink-0" />
           <input
             type="text"
-            placeholder="Search products by title, SKU or category..."
+            placeholder="Search products..."
             value={globalSearch || ''}
             onChange={(e) => setGlobalSearch && setGlobalSearch(e.target.value)}
-            className="w-full bg-slate-100 dark:bg-slate-800/90 pl-10 pr-4 py-2.5 rounded-2xl text-sm font-medium text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 border border-slate-200 dark:border-slate-700/80 transition-all"
+            className="w-full bg-slate-100 dark:bg-slate-800/90 pl-8 sm:pl-9 pr-3 py-2 text-xs sm:text-sm font-medium text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 border border-slate-200 dark:border-slate-700/80 rounded-2xl transition-all truncate"
           />
         </div>
       </div>
 
       {/* Right Action Icons & Profile */}
-      <div className="flex items-center gap-2 sm:gap-3">
+      <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
         {/* Dark/Light Mode Switcher */}
         <button
           onClick={toggleDarkMode}
-          className="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors relative cursor-pointer"
+          className="p-2 sm:p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors relative cursor-pointer"
           title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
         >
           {darkMode ? (
@@ -114,7 +114,7 @@ export default function Topbar({ sidebarOpen, setSidebarOpen, globalSearch, setG
         <div className="relative">
           <button
             onClick={() => setNotificationOpen(!notificationOpen)}
-            className={`p-2.5 rounded-xl transition-colors relative cursor-pointer ${
+            className={`p-2 sm:p-2.5 rounded-xl transition-colors relative cursor-pointer ${
               notificationOpen
                 ? 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400'
                 : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300'
@@ -140,16 +140,16 @@ export default function Topbar({ sidebarOpen, setSidebarOpen, globalSearch, setG
         </div>
 
         {/* Divider */}
-        <div className="h-6 w-px bg-slate-200 dark:bg-slate-800 mx-1 hidden sm:block" />
+        <div className="h-6 w-px bg-slate-200 dark:bg-slate-800 mx-0.5 hidden sm:block" />
 
         {/* User Profile Avatar and Dropdown */}
         <div className="relative" ref={profileRef}>
           <button
             onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-            className="flex items-center gap-2.5 p-1 rounded-2xl hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-all focus:outline-none cursor-pointer"
+            className="flex items-center gap-2 p-1 rounded-2xl hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-all focus:outline-none cursor-pointer"
           >
             <div className="relative">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center text-xs font-extrabold shadow-md shadow-indigo-500/20 overflow-hidden">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center text-xs font-extrabold shadow-md shadow-indigo-500/20 overflow-hidden">
                 {activeAvatar ? (
                   <img
                     src={activeAvatar}
@@ -161,7 +161,7 @@ export default function Topbar({ sidebarOpen, setSidebarOpen, globalSearch, setG
                 )}
               </div>
               <span
-                className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ring-2 ring-white dark:ring-slate-900 ${
+                className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white dark:ring-slate-900 ${
                   activeStatus === 'Online'
                     ? 'bg-emerald-500'
                     : activeStatus === 'Away'
@@ -184,7 +184,7 @@ export default function Topbar({ sidebarOpen, setSidebarOpen, globalSearch, setG
 
           {/* Profile Dropdown Menu */}
           {profileDropdownOpen && (
-            <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
               <div className="p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center text-sm overflow-hidden">

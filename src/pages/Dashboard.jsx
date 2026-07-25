@@ -108,7 +108,7 @@ export default function Dashboard() {
       </div>
 
       {/* Metric Cards Grid - 5 Complete Cards (Revenue, Orders, Products, Customers, Stock) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         <StatCard
           title="Gross Revenue"
           value={`₹${totalRevenue.toLocaleString()}`}
@@ -160,12 +160,12 @@ export default function Dashboard() {
       {/* Main Grid: Stock Replenishment & Category Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Low Stock Replenishment Box */}
-        <div className="lg:col-span-2 bg-white dark:bg-[#0f172a] rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-2 bg-white dark:bg-[#0f172a] rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="font-extrabold text-slate-900 dark:text-white text-lg flex items-center gap-2">
-                  <Boxes size={20} className="text-amber-500" /> Low Stock Items & Replenishment
+                <h3 className="font-extrabold text-slate-900 dark:text-white text-base sm:text-lg flex items-center gap-2">
+                  <Boxes size={20} className="text-amber-500 shrink-0" /> Low Stock Items & Replenishment
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Quick 1-click stock updates for low inventory items.
@@ -173,7 +173,7 @@ export default function Dashboard() {
               </div>
               <button
                 onClick={() => navigate('/inventory')}
-                className="text-xs font-bold text-indigo-600 dark:text-cyan-400 hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-xs font-bold text-indigo-600 dark:text-cyan-400 hover:underline flex items-center gap-1 cursor-pointer shrink-0"
               >
                 View Inventory <ArrowRight size={14} />
               </button>
@@ -194,7 +194,7 @@ export default function Dashboard() {
                 {[...outOfStockProducts, ...lowStockProducts].slice(0, 5).map((product) => (
                   <div
                     key={product.id}
-                    className="py-3.5 flex items-center justify-between gap-3"
+                    className="py-3 flex flex-col xs:flex-row xs:items-center justify-between gap-2.5 min-w-0"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <img
@@ -260,7 +260,7 @@ export default function Dashboard() {
             </div>
 
             {/* Interactive Category List Cards with Max 5-Item Scroll Container */}
-            <div className="space-y-2.5 pt-1 max-h-[280px] overflow-y-auto pr-1 custom-scrollbar">
+            <div className="space-y-2.5 pt-1 max-h-[280px] overflow-y-auto pr-3 sm:pr-4 custom-scrollbar">
               {categories.map((cat) => {
                 const count = products.filter((p) => p.category === cat.id).length;
 
@@ -301,7 +301,7 @@ export default function Dashboard() {
               <Activity size={18} className="text-emerald-500" /> Recent Activity
             </h3>
 
-            <div className="space-y-3.5 max-h-60 overflow-y-auto pr-1 custom-scrollbar">
+            <div className="space-y-3.5 max-h-60 overflow-y-auto pr-3 sm:pr-4 custom-scrollbar">
               {activities.length === 0 ? (
                 <p className="text-xs text-slate-400">No activity recorded yet.</p>
               ) : (

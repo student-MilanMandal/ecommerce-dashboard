@@ -11,67 +11,67 @@ export default function CategoryCard({
 }) {
   return (
     <div
-      className={`bg-white dark:bg-[#0f172a] rounded-2xl border ${colorTheme.border} p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between group`}
+      className={`bg-white dark:bg-[#0f172a] rounded-2xl border ${colorTheme.border} p-4 sm:p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between group min-w-0`}
     >
       <div>
         {/* Top Header: Icon & Actions */}
-        <div className="flex items-start justify-between mb-4">
+        <div className="flex items-start justify-between mb-3.5">
           <div
-            className={`w-12 h-12 rounded-xl ${colorTheme.badgeBg} ${colorTheme.text} flex items-center justify-center font-bold border ${colorTheme.border}`}
+            className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl ${colorTheme.badgeBg} ${colorTheme.text} flex items-center justify-center font-bold border ${colorTheme.border} shrink-0`}
           >
-            <Tags size={22} />
+            <Tags className="w-5 h-5 sm:w-5 sm:h-5" />
           </div>
 
-          <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-900 p-1 rounded-xl border border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-1 bg-slate-50 dark:bg-slate-900 p-1 rounded-xl border border-slate-100 dark:border-slate-800 shrink-0">
             <button
               onClick={onEdit}
               className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-indigo-600 dark:hover:text-cyan-300 transition-colors cursor-pointer"
               title="Edit Category"
             >
-              <Pencil size={16} />
+              <Pencil size={15} />
             </button>
             <button
               onClick={onDelete}
               className="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
               title="Delete Category"
             >
-              <Trash2 size={16} />
+              <Trash2 size={15} />
             </button>
           </div>
         </div>
 
         {/* Title & Description */}
-        <div className="flex items-center gap-2 mb-2">
+        <div className="flex items-center gap-2 mb-1.5 min-w-0">
           <h3
             onClick={onNavigateProducts}
-            className="font-extrabold text-slate-900 dark:text-white text-xl group-hover:text-indigo-600 dark:group-hover:text-cyan-400 transition-colors cursor-pointer"
+            className="font-extrabold text-slate-900 dark:text-white text-lg sm:text-xl group-hover:text-indigo-600 dark:group-hover:text-cyan-400 transition-colors cursor-pointer truncate"
           >
             {category.name}
           </h3>
-          <span className={`w-3 h-3 rounded-full ${colorTheme.bg} inline-block shrink-0`} />
+          <span className={`w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full ${colorTheme.bg} inline-block shrink-0`} />
         </div>
-        <p className="text-sm text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed font-normal min-h-[42px]">
+        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed font-normal min-h-[36px] sm:min-h-[42px]">
           {category.description || 'No description provided for this category.'}
         </p>
       </div>
 
       {/* Footer Stats & Action Button */}
-      <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 space-y-3.5">
-        <div className="grid grid-cols-2 gap-3 text-sm">
-          <div className="bg-slate-50 dark:bg-slate-900/80 p-3 rounded-xl border border-slate-100 dark:border-slate-800/60">
-            <span className="text-xs text-slate-400 font-bold uppercase tracking-wider flex items-center gap-1">
-              <Package size={13} className="text-indigo-500" /> Products
+      <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800/80 space-y-3">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3 text-xs sm:text-sm">
+          <div className="bg-slate-50 dark:bg-slate-900/80 p-2.5 sm:p-3 rounded-xl border border-slate-100 dark:border-slate-800/60 min-w-0">
+            <span className="text-[10px] sm:text-xs text-slate-400 font-bold uppercase tracking-wider flex items-center gap-1 truncate">
+              <Package size={12} className="text-indigo-500 shrink-0" /> Products
             </span>
-            <span className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-0.5 block">
+            <span className="text-xs xs:text-sm sm:text-base font-extrabold text-slate-900 dark:text-white mt-0.5 block truncate">
               {stats.count} items
             </span>
           </div>
 
-          <div className="bg-slate-50 dark:bg-slate-900/80 p-3 rounded-xl border border-slate-100 dark:border-slate-800/60">
-            <span className="text-xs text-slate-400 font-bold uppercase tracking-wider flex items-center gap-1">
-              <IndianRupee size={13} className="text-emerald-500" /> Stock Value
+          <div className="bg-slate-50 dark:bg-slate-900/80 p-2.5 sm:p-3 rounded-xl border border-slate-100 dark:border-slate-800/60 min-w-0">
+            <span className="text-[10px] sm:text-xs text-slate-400 font-bold uppercase tracking-wider flex items-center gap-1 truncate">
+              <IndianRupee size={12} className="text-emerald-500 shrink-0" /> Stock Value
             </span>
-            <span className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-0.5 block">
+            <span className="text-xs xs:text-sm sm:text-base font-extrabold text-slate-900 dark:text-white mt-0.5 block truncate">
               {formatCurrency(stats.totalValue)}
             </span>
           </div>
@@ -79,11 +79,12 @@ export default function CategoryCard({
 
         <button
           onClick={onNavigateProducts}
-          className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold ${colorTheme.text} ${colorTheme.badgeBg} border ${colorTheme.border} hover:brightness-95 transition-all cursor-pointer`}
+          className={`w-full flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold ${colorTheme.text} ${colorTheme.badgeBg} border ${colorTheme.border} hover:brightness-95 transition-all cursor-pointer truncate`}
         >
-          View Products in Catalog <ArrowRight size={16} />
+          <span>View Products</span> <ArrowRight size={15} className="shrink-0" />
         </button>
       </div>
     </div>
   );
 }
+

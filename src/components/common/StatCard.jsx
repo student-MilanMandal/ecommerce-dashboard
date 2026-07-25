@@ -46,27 +46,27 @@ export default function StatCard({
   return (
     <div
       onClick={onClick}
-      className={`bg-white dark:bg-[#0f172a] rounded-2xl p-5 border border-slate-200 dark:border-slate-800/90 shadow-sm flex flex-col justify-between transition-all duration-200 group ${
+      className={`bg-white dark:bg-[#0f172a] rounded-2xl p-4 lg:p-5 border border-slate-200 dark:border-slate-800/90 shadow-sm flex flex-col justify-between transition-all duration-200 group min-w-0 ${
         onClick ? 'cursor-pointer hover:shadow-xl hover:-translate-y-1 ' + scheme.borderHover : ''
       } ${active ? 'ring-2 ring-indigo-500/50 border-indigo-500' : ''}`}
     >
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate min-w-0">
           {title}
         </span>
         {Icon && (
-          <div className={`w-10 h-10 rounded-2xl flex items-center justify-center border transition-transform group-hover:scale-110 ${scheme.iconBg}`}>
+          <div className={`w-8 h-8 sm:w-10 sm:h-10 lg:w-10 lg:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center border transition-transform group-hover:scale-110 shrink-0 ${scheme.iconBg}`}>
             <Icon size={20} />
           </div>
         )}
       </div>
 
-      <div className="mt-3">
-        <p className="text-3xl font-extrabold text-slate-900 dark:text-white">
+      <div className="mt-3 min-w-0">
+        <p className="text-2xl lg:text-3xl font-extrabold text-slate-900 dark:text-white truncate">
           {value}
         </p>
         {subtext && (
-          <p className={`text-xs font-semibold mt-1 flex items-center gap-1 ${trend ? 'text-emerald-500' : scheme.subtext}`}>
+          <p className={`text-[11px] sm:text-xs font-semibold mt-1 flex items-center gap-1 truncate ${trend ? 'text-emerald-500' : scheme.subtext}`}>
             {subtext}
           </p>
         )}
@@ -74,3 +74,4 @@ export default function StatCard({
     </div>
   );
 }
+

@@ -194,7 +194,7 @@ export default function Products() {
         <div>
           <h1 className="text-2xl font-extrabold text-slate-800 dark:text-white flex items-center gap-2">
             Product Management
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
+            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 whitespace-nowrap shrink-0 inline-flex items-center">
               {filteredProducts.length} items
             </span>
           </h1>
@@ -533,8 +533,8 @@ export default function Products() {
 
       {/* Pagination Footer */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between pt-4 border-t border-slate-200/80 dark:border-slate-800 text-xs font-semibold">
-          <p className="text-slate-500 dark:text-slate-400">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-200/80 dark:border-slate-800 text-xs font-semibold">
+          <p className="text-slate-500 dark:text-slate-400 text-center sm:text-left">
             Showing {(currentPage - 1) * itemsPerPage + 1} to{' '}
             {Math.min(currentPage * itemsPerPage, filteredProducts.length)} of{' '}
             {filteredProducts.length} products

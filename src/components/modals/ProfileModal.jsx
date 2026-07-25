@@ -69,7 +69,7 @@ export default function ProfileModal({ isOpen, onClose, userProfile, onSave }) {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[9999] overflow-y-auto bg-slate-900/70 backdrop-blur-md p-4 sm:p-6 flex min-h-full items-center justify-center animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[9999] overflow-y-auto bg-slate-900/70 backdrop-blur-md p-3 sm:p-6 flex min-h-full items-center justify-center animate-in fade-in duration-200">
       {/* Hidden File Input for Device Photo Upload */}
       <input
         type="file"
@@ -79,77 +79,79 @@ export default function ProfileModal({ isOpen, onClose, userProfile, onSave }) {
         onChange={handleImageFileChange}
       />
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden my-auto relative z-10">
-        {/* Header Banner */}
-        <div className="h-28 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 relative p-4 flex items-end justify-between">
-          <button
-            onClick={onClose}
-            className="absolute top-3 right-3 p-2 rounded-full bg-black/30 hover:bg-black/50 text-white transition-colors cursor-pointer"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        {/* Profile Avatar & Photo Upload Controls */}
-        <div className="px-6 relative -mt-12 mb-4 flex items-end justify-between">
-          <div className="relative group">
-            {/* Avatar Circle Container */}
-            <div
-              onClick={() => fileInputRef.current?.click()}
-              className="w-24 h-24 rounded-2xl bg-indigo-600 dark:bg-indigo-500 ring-4 ring-white dark:ring-slate-900 shadow-xl flex items-center justify-center text-white text-2xl font-bold uppercase overflow-hidden cursor-pointer relative"
-              title="Click to Upload Profile Photo"
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden my-auto relative z-10 max-h-[90vh] flex flex-col">
+        {/* Scrollable Container */}
+        <div className="overflow-y-auto custom-scrollbar flex-1">
+          {/* Header Banner */}
+          <div className="h-24 sm:h-28 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 relative p-4 flex items-end justify-between shrink-0">
+            <button
+              onClick={onClose}
+              className="absolute top-3 right-3 p-2 rounded-full bg-black/30 hover:bg-black/50 text-white transition-colors cursor-pointer z-20"
             >
-              {formData.avatar ? (
-                <img
-                  src={formData.avatar}
-                  alt={formData.name}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                formData.initials || 'SA'
-              )}
+              <X size={18} />
+            </button>
+          </div>
 
-              {/* Hover Overlay with Camera Icon */}
-              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-xs font-semibold">
-                <Camera size={22} className="mb-0.5" />
-                <span>Change</span>
+          {/* Profile Avatar & Photo Upload Controls */}
+          <div className="px-6 relative -mt-12 mb-4 flex items-end justify-between z-10">
+            <div className="relative group">
+              {/* Avatar Circle Container */}
+              <div
+                onClick={() => fileInputRef.current?.click()}
+                className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-indigo-600 dark:bg-indigo-500 ring-4 ring-white dark:ring-slate-900 shadow-xl flex items-center justify-center text-white text-xl sm:text-2xl font-bold uppercase overflow-hidden cursor-pointer relative"
+                title="Click to Upload Profile Photo"
+              >
+                {formData.avatar ? (
+                  <img
+                    src={formData.avatar}
+                    alt={formData.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  formData.initials || 'SA'
+                )}
+
+                {/* Hover Overlay with Camera Icon */}
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-xs font-semibold">
+                  <Camera size={22} className="mb-0.5" />
+                  <span>Change</span>
+                </div>
               </div>
+
+              {/* Camera Badge Icon */}
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="absolute -bottom-1 -right-1 p-1.5 sm:p-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg border-2 border-white dark:border-slate-900 transition-transform hover:scale-110 cursor-pointer"
+                title="Upload Profile Image from Device"
+              >
+                <Camera size={14} />
+              </button>
             </div>
 
-            {/* Camera Badge Icon */}
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="absolute -bottom-1 -right-1 p-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg border-2 border-white dark:border-slate-900 transition-transform hover:scale-110 cursor-pointer"
-              title="Upload Profile Image from Device"
-            >
-              <Camera size={14} />
-            </button>
+            {/* Quick Photo Upload & Auto-Avatar Action Buttons */}
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl border border-slate-200 dark:border-slate-700 transition-all cursor-pointer"
+              >
+                <Upload size={13} /> Photo
+              </button>
+
+              <button
+                type="button"
+                onClick={handleGenerateDefaultAvatar}
+                className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 text-indigo-600 dark:text-indigo-300 rounded-xl border border-indigo-200 dark:border-indigo-800 transition-all cursor-pointer"
+                title="Generate Avatar matching your name"
+              >
+                <RefreshCw size={13} /> Auto
+              </button>
+            </div>
           </div>
 
-          {/* Quick Photo Upload & Auto-Avatar Action Buttons */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl border border-slate-200 dark:border-slate-700 transition-all cursor-pointer"
-            >
-              <Upload size={13} /> Upload Photo
-            </button>
-
-            <button
-              type="button"
-              onClick={handleGenerateDefaultAvatar}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 text-indigo-600 dark:text-indigo-300 rounded-xl border border-indigo-200 dark:border-indigo-800 transition-all cursor-pointer"
-              title="Generate Avatar matching your name"
-            >
-              <RefreshCw size={13} /> Auto Avatar
-            </button>
-          </div>
-        </div>
-
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="px-6 pb-6 space-y-4">
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="px-6 pb-6 space-y-4">
           <div>
             <h3 className="text-lg font-bold text-slate-800 dark:text-white">
               Edit Store Profile
@@ -287,6 +289,7 @@ export default function ProfileModal({ isOpen, onClose, userProfile, onSave }) {
             </button>
           </div>
         </form>
+        </div>
       </div>
     </div>,
     document.body
