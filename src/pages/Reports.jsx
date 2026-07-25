@@ -12,7 +12,7 @@ export default function Reports() {
 
   const handleExportSalesCSV = () => {
     const headers = ['Order ID', 'Customer Name', 'Customer Email', 'Date', 'Status', 'Payment', 'Total Amount'];
-    const rows = (orders || []).map((o) => ({
+    const mockOrders = (orders || []).map((o) => ({
       'Order ID': o.id,
       'Customer Name': o.customer,
       'Customer Email': o.email || 'customer@example.com',
@@ -21,7 +21,7 @@ export default function Reports() {
       Payment: o.paymentStatus || 'Paid',
       'Total Amount': `₹${o.total}`,
     }));
-    exportToCSV('Monthly_Sales_Report_2026.csv', headers, rows);
+    exportToCSV('Monthly_Sales_Report_2026.csv', headers, mockOrders);
     showSuccess('Monthly Sales Report CSV downloaded successfully!');
   };
 
@@ -57,32 +57,35 @@ export default function Reports() {
 
   const triggerPrint = (reportType) => {
     setActivePrintReport(reportType);
-    setTimeout(() => window.print(), 150);
+    setTimeout(() => {
+      window.print();
+    }, 150);
   };
 
   return (
     <div className="space-y-6">
-      {/* On-Screen View (hidden during print) */}
+      {/* On-Screen View */}
       <div className="no-print space-y-6">
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-            Store Reports &amp; Exports
+            Store Reports & Real Exports
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Export sales summaries, inventory audits, and customer registers to CSV or printable PDF.
+            Export sales summaries, tax statements, and inventory valuation reports directly to CSV or clean PDF.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {/* Monthly Sales Report Card */}
+          {/* Sales Report Card */}
           <div className="bg-white dark:bg-[#0f172a] p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-4">
             <div className="space-y-2">
-              <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400 flex items-center justify-center font-bold">
                 <FileText size={20} />
               </div>
               <h3 className="font-extrabold text-slate-900 dark:text-white text-base">Monthly Sales Report</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">Complete breakdown of completed orders, revenue, tax, and shipping costs.</p>
             </div>
+
             <div className="flex gap-2">
               <button
                 onClick={handleExportSalesCSV}
@@ -100,15 +103,16 @@ export default function Reports() {
             </div>
           </div>
 
-          {/* Inventory Valuation Report Card */}
+          {/* Inventory Report Card */}
           <div className="bg-white dark:bg-[#0f172a] p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-4">
             <div className="space-y-2">
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400 flex items-center justify-center font-bold">
                 <FileText size={20} />
               </div>
               <h3 className="font-extrabold text-slate-900 dark:text-white text-base">Inventory Valuation Report</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">Itemized stock levels, wholesale costs, retail pricing, and profit margin analysis.</p>
             </div>
+
             <div className="flex gap-2">
               <button
                 onClick={handleExportInventoryCSV}
@@ -129,12 +133,13 @@ export default function Reports() {
           {/* Customer Growth Report Card */}
           <div className="bg-white dark:bg-[#0f172a] p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-4">
             <div className="space-y-2">
-              <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400 flex items-center justify-center font-bold">
                 <FileText size={20} />
               </div>
               <h3 className="font-extrabold text-slate-900 dark:text-white text-base">Customer Growth Report</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">New customer signups, repeat purchase rate, and customer lifetime value metrics.</p>
             </div>
+
             <div className="flex gap-2">
               <button
                 onClick={handleExportCustomerCSV}
@@ -154,7 +159,7 @@ export default function Reports() {
         </div>
       </div>
 
-      {/* Print-Only Layout - Rendered based on selected report type */}
+      {/* Specific Official Print PDF Layout Documents (Rendered based on activePrintReport) */}
       <div className="print-only p-6 text-black space-y-6">
         {activePrintReport === 'sales' && (
           <div className="space-y-4">
@@ -168,8 +173,11 @@ export default function Reports() {
                   <p className="text-xs text-slate-600">Report Date: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
                 </div>
               </div>
-              <span className="text-xs font-bold uppercase tracking-wider text-indigo-700">Official Sales Statement</span>
+              <div className="text-right">
+                <span className="text-xs font-bold uppercase tracking-wider text-indigo-700">Official Sales Statement</span>
+              </div>
             </div>
+
             <table className="w-full text-left text-xs border border-slate-300 border-collapse">
               <thead>
                 <tr className="bg-slate-100 border-b border-slate-300 font-bold">
@@ -209,8 +217,11 @@ export default function Reports() {
                   <p className="text-xs text-slate-600">Report Date: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
                 </div>
               </div>
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">Official Stock Audit</span>
+              <div className="text-right">
+                <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">Official Stock Audit</span>
+              </div>
             </div>
+
             <table className="w-full text-left text-xs border border-slate-300 border-collapse">
               <thead>
                 <tr className="bg-slate-100 border-b border-slate-300 font-bold">
@@ -249,12 +260,15 @@ export default function Reports() {
                   <img src={logoImg} alt="E-Mart Logo" className="w-full h-full object-cover" />
                 </div>
                 <div>
-                  <h1 className="text-2xl font-black text-slate-900">E-Mart Hub — Customer Growth &amp; Directory Report</h1>
+                  <h1 className="text-2xl font-black text-slate-900">E-Mart Hub — Customer Growth & Directory Report</h1>
                   <p className="text-xs text-slate-600">Report Date: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
                 </div>
               </div>
-              <span className="text-xs font-bold uppercase tracking-wider text-amber-700">Official Buyer Register</span>
+              <div className="text-right">
+                <span className="text-xs font-bold uppercase tracking-wider text-amber-700">Official Buyer Register</span>
+              </div>
             </div>
+
             <table className="w-full text-left text-xs border border-slate-300 border-collapse">
               <thead>
                 <tr className="bg-slate-100 border-b border-slate-300 font-bold">

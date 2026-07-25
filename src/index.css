@@ -6,6 +6,7 @@
   html {
     @apply h-full;
   }
+
   body {
     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     @apply bg-slate-50 text-slate-900 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-full;
@@ -103,6 +104,7 @@
 
 /* Professional Print Document Styling (@media print) */
 @media print {
+
   /* Hide all UI layout elements: Sidebar, Topbar, Buttons, Notifications, Cursors */
   aside,
   header,
@@ -116,7 +118,9 @@
     display: none !important;
   }
 
-  body, html, main {
+  body,
+  html,
+  main {
     background: #ffffff !important;
     color: #000000 !important;
     margin: 0 !important;
