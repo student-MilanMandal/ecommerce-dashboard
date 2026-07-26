@@ -171,7 +171,15 @@ export default function Login() {
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
+              {/* Default password hint for new accounts */}
+              <p className="text-[11px] text-slate-500 mt-1.5 flex items-center gap-1">
+                <KeyRound size={11} className="text-amber-400 shrink-0" />
+                New account? Default password is{' '}
+                <span className="text-amber-400 font-bold font-mono">admin123</span>.
+                Change it anytime from Settings.
+              </p>
             </div>
+
 
             <button
               type="submit"

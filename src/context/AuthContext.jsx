@@ -78,10 +78,10 @@ export function AuthProvider({ children }) {
         let account = getAccountData(emailClean);
 
         if (account) {
-          // Existing Account: Check password
+          // Existing Account: verify saved password
           const expectedPassword = account.password || 'admin123';
           if (inputPassword !== expectedPassword) {
-            reject(new Error(`Incorrect password for ${emailClean}! Please enter your valid account password.`));
+            reject(new Error(`Incorrect password! Please enter your valid password for ${emailClean}.`));
             return;
           }
 
@@ -103,8 +103,14 @@ export function AuthProvider({ children }) {
           };
           saveAccountData(emailClean, account);
         } else {
-          // New Account: Create new account with provided password (or default to admin123)
-          const chosenPassword = inputPassword || 'admin123';
+          // New Account: first-time login requires default password 'admin123'
+          // After login, go to Settings → Change Password to set your own password.
+          if (inputPassword !== 'admin123') {
+            reject(new Error(
+              'New account detected! Default password is "admin123". Login first, then go to Settings → Change Password to set your own password.'
+            ));
+            return;
+          }
 
           const finalName = inputName && inputName.trim()
             ? inputName.trim()
@@ -125,7 +131,7 @@ export function AuthProvider({ children }) {
           };
 
           account = {
-            password: chosenPassword,
+            password: 'admin123',          // Default password for first login
             userProfile: newProfile,
             products: INITIAL_PRODUCTS,
             categories: INITIAL_CATEGORIES,
