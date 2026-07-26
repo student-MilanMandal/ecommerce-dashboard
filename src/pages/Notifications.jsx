@@ -1,5 +1,12 @@
 import { useState, useEffect } from 'react';
-import { Bell, CheckCheck, Trash2, AlertTriangle, Package, ShoppingBag } from 'lucide-react';
+import {
+  LuBell as Bell,
+  LuCheckCheck as CheckCheck,
+  LuTrash2 as Trash2,
+  LuTriangleAlert as AlertTriangle,
+  LuPackage as Package,
+  LuShoppingBag as ShoppingBag,
+} from 'react-icons/lu';
 import { useProducts } from '../context/ProductContext';
 import { formatTimeAgo, sortNotifications } from '../utils/formatters';
 

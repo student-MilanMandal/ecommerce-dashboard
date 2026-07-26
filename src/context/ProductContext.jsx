@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import {
   fetchProducts,
   createProduct,
@@ -7,113 +7,73 @@ import {
   INITIAL_CATEGORIES,
   INITIAL_PRODUCTS,
 } from '../services/api';
+import {
+  DEFAULT_USER_PROFILE,
+  INITIAL_CUSTOMERS,
+  INITIAL_ORDERS,
+} from '../services/data';
 import { sortNotifications, getItemTimestamp } from '../utils/formatters';
+import {
+  getAccountData,
+  saveAccountData,
+  normalizeEmail,
+  INITIAL_NOTIFICATIONS,
+  INITIAL_ACTIVITIES,
+} from '../services/accountSync';
 
 const ProductContext = createContext();
-
-const DEFAULT_USER_PROFILE = {
-  name: 'Store Admin',
-  email: 'admin@emart.com',
-  role: 'Store Admin',
-  initials: 'SA',
-  avatar: '',
-  bio: 'E-commerce operations and inventory manager.',
-  status: 'Online',
-};
-
-const NOW_TS = Date.now();
-
-const INITIAL_NOTIFICATIONS = [
-  {
-    id: `n1-${NOW_TS}`,
-    title: 'Low Stock Alert',
-    message: 'Minimalist Chronograph Watch is down to 3 items in stock.',
-    type: 'stock',
-    createdAt: NOW_TS - 10 * 60 * 1000,
-    time: '10 mins ago',
-    read: false,
-  },
-  {
-    id: `n2-${NOW_TS}`,
-    title: 'Out of Stock Warning',
-    message: 'Organic Hydrating Face Serum is currently out of stock.',
-    type: 'warning',
-    createdAt: NOW_TS - 60 * 60 * 1000,
-    time: '1 hour ago',
-    read: false,
-  },
-  {
-    id: `n3-${NOW_TS}`,
-    title: 'Product Added',
-    message: 'Ultra-Slim Mechanical Keyboard was added to Electronics.',
-    type: 'product',
-    createdAt: NOW_TS - 3 * 60 * 60 * 1000,
-    time: '3 hours ago',
-    read: true,
-  },
-  {
-    id: `n4-${NOW_TS}`,
-    title: 'Category Created',
-    message: 'Beauty & Personal Care category was successfully configured.',
-    type: 'category',
-    createdAt: NOW_TS - 24 * 60 * 60 * 1000,
-    time: 'Yesterday',
-    read: true,
-  },
-];
-
-const INITIAL_ACTIVITIES = [
-  {
-    id: `a1-${NOW_TS}`,
-    action: 'Stock Updated',
-    details: 'Adjusted stock for Wireless Noise-Canceling Headphones (+5 units)',
-    createdAt: NOW_TS - 2 * 60 * 1000,
-    time: '2 mins ago',
-    user: 'Milan Mandal',
-  },
-  {
-    id: `a2-${NOW_TS}`,
-    action: 'Product Added',
-    details: 'Created SKU PROD-ELE-006 (Ultra-Slim Mechanical Keyboard)',
-    createdAt: NOW_TS - 2 * 60 * 60 * 1000,
-    time: '2 hours ago',
-    user: 'Milan Mandal',
-  },
-  {
-    id: `a3-${NOW_TS}`,
-    action: 'Category Updated',
-    details: 'Modified Home & Living category description and icon badge',
-    createdAt: NOW_TS - 5 * 60 * 60 * 1000,
-    time: '5 hours ago',
-    user: 'Milan Mandal',
-  },
-];
 
 function sortByNewest(items) {
   return [...items].sort((a, b) => getItemTimestamp(b) - getItemTimestamp(a));
 }
 
-const INITIAL_CUSTOMERS = [
-  { id: 'c1', name: 'Rahul Sharma', email: 'rahul.sharma@example.com', phone: '+91 98765 43210', totalOrders: 14, totalSpent: 48500, joined: 'Jan 2025', status: 'Active' },
-  { id: 'c2', name: 'Priya Patel', email: 'priya.patel@example.com', phone: '+91 98123 45678', totalOrders: 8, totalSpent: 26900, joined: 'Feb 2025', status: 'Active' },
-  { id: 'c3', name: 'Amit Kumar', email: 'amit.k@example.com', phone: '+91 97654 32109', totalOrders: 5, totalSpent: 19400, joined: 'Mar 2025', status: 'Active' },
-  { id: 'c4', name: 'Sneha Roy', email: 'sneha.roy@example.com', phone: '+91 96543 21098', totalOrders: 2, totalSpent: 4998, joined: 'May 2025', status: 'Inactive' },
-];
 
-const INITIAL_ORDERS = [
-  { id: 'ORD-9021', customer: 'Rahul Sharma', email: 'rahul@gmail.com', itemsCount: 2, total: 17498, status: 'Delivered', paymentStatus: 'Paid', date: '2026-07-24' },
-  { id: 'ORD-9022', customer: 'Priya Patel', email: 'priya@gmail.com', itemsCount: 1, total: 8999, status: 'Processing', paymentStatus: 'Paid', date: '2026-07-24' },
-  { id: 'ORD-9023', customer: 'Amit Kumar', email: 'amit@gmail.com', itemsCount: 3, total: 18497, status: 'Shipped', paymentStatus: 'Paid', date: '2026-07-23' },
-  { id: 'ORD-9024', customer: 'Sneha Roy', email: 'sneha@gmail.com', itemsCount: 1, total: 2499, status: 'Pending', paymentStatus: 'Unpaid', date: '2026-07-23' },
-  { id: 'ORD-9025', customer: 'Vikram Singh', email: 'vikram@gmail.com', itemsCount: 4, total: 27996, status: 'Cancelled', paymentStatus: 'Refunded', date: '2026-07-22' },
-  { id: 'ORD-9026', customer: 'Anish Roy', email: 'anish@gmail.com', itemsCount: 2, total: 12500, status: 'Delivered', paymentStatus: 'Paid', date: '2026-06-18' },
-  { id: 'ORD-9027', customer: 'Deepak Das', email: 'deepak@gmail.com', itemsCount: 1, total: 4500, status: 'Delivered', paymentStatus: 'Paid', date: '2026-05-12' },
-];
+function ensureUniqueProductIds(items) {
+  if (!Array.isArray(items)) return [];
+  const seen = new Set();
+  return items.map((p, idx) => {
+    let id = p.id;
+    if (id === undefined || id === null || seen.has(String(id))) {
+      id = `prod-${Date.now()}-${idx}-${Math.random().toString(36).substring(2, 7)}`;
+    }
+    seen.add(String(id));
+    return { ...p, id };
+  });
+}
 
 export function ProductProvider({ children }) {
+  const getActiveEmail = () => normalizeEmail(localStorage.getItem('emart_active_email'));
+  const getActiveAcc = () => getAccountData(getActiveEmail());
+
   const [products, setProducts] = useState(() => {
-    const saved = localStorage.getItem('ecom_products');
-    return saved ? JSON.parse(saved) : [];
+    const acc = getActiveAcc();
+    if (acc && Array.isArray(acc.products)) return ensureUniqueProductIds(acc.products);
+    const email = getActiveEmail();
+    return email === 'admin@emart.com' ? ensureUniqueProductIds(INITIAL_PRODUCTS) : [];
+  });
+
+  const [categories, setCategories] = useState(() => {
+    const acc = getActiveAcc();
+    return acc?.categories || INITIAL_CATEGORIES;
+  });
+
+  const [notifications, setNotifications] = useState(() => {
+    const acc = getActiveAcc();
+    if (acc && Array.isArray(acc.notifications)) return sortNotifications(acc.notifications);
+    const email = getActiveEmail();
+    return email === 'admin@emart.com' ? sortNotifications(INITIAL_NOTIFICATIONS) : [];
+  });
+
+  const [activities, setActivities] = useState(() => {
+    const acc = getActiveAcc();
+    if (acc && Array.isArray(acc.activities)) return sortByNewest(acc.activities);
+    const email = getActiveEmail();
+    return email === 'admin@emart.com' ? sortByNewest(INITIAL_ACTIVITIES) : [];
+  });
+
+  const [userProfile, setUserProfile] = useState(() => {
+    const acc = getActiveAcc();
+    return acc?.userProfile || DEFAULT_USER_PROFILE;
   });
 
   const [customers, setCustomers] = useState(() => {
@@ -126,113 +86,85 @@ export function ProductProvider({ children }) {
     return saved ? JSON.parse(saved) : INITIAL_ORDERS;
   });
 
-  const [categories, setCategories] = useState(() => {
-    const saved = localStorage.getItem('ecom_categories');
-    const raw = saved ? JSON.parse(saved) : INITIAL_CATEGORIES;
-    const seen = new Set();
-    return raw.filter((cat) => {
-      if (!cat || !cat.name) return false;
-      const key = cat.name.toLowerCase().trim();
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  });
-
-  const [notifications, setNotifications] = useState(() => {
-    const saved = localStorage.getItem('ecom_notifications');
-    const raw = saved ? JSON.parse(saved) : INITIAL_NOTIFICATIONS;
-    const seen = new Set();
-    const normalized = raw.map((n, idx) => {
-      const ts = getItemTimestamp(n) || (Date.now() - (idx + 1) * 3600000);
-      let uniqueId = n.id;
-      if (!uniqueId || seen.has(uniqueId)) {
-        uniqueId = `notif-${ts}-${idx}-${Math.random().toString(36).substring(2, 7)}`;
-      }
-      seen.add(uniqueId);
-      return { ...n, id: uniqueId, createdAt: ts };
-    });
-    return sortNotifications(normalized);
-  });
-
-  const [activities, setActivities] = useState(() => {
-    const saved = localStorage.getItem('ecom_activities');
-    const raw = saved ? JSON.parse(saved) : INITIAL_ACTIVITIES;
-    const seen = new Set();
-    const normalized = raw.map((a, idx) => {
-      const ts = getItemTimestamp(a) || (Date.now() - (idx + 1) * 3600000);
-      let uniqueId = a.id;
-      if (!uniqueId || seen.has(uniqueId)) {
-        uniqueId = `act-${ts}-${idx}-${Math.random().toString(36).substring(2, 7)}`;
-      }
-      seen.add(uniqueId);
-      return { ...a, id: uniqueId, createdAt: ts };
-    });
-    return sortByNewest(normalized);
-  });
-
-  const [userProfile, setUserProfile] = useState(() => {
-    const saved = localStorage.getItem('ecom_user_profile');
-    return saved ? JSON.parse(saved) : DEFAULT_USER_PROFILE;
-  });
-
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Sync to local storage
-  useEffect(() => {
-    localStorage.setItem('ecom_products', JSON.stringify(products));
-  }, [products]);
+  const isInitialMount = useRef(true);
+  const activeEmailRef = useRef(getActiveEmail());
 
+  // Auto-sync state changes (products, categories, notifications, activities, userProfile) to current account's local storage
   useEffect(() => {
-    localStorage.setItem('ecom_categories', JSON.stringify(categories));
-  }, [categories]);
-
-  useEffect(() => {
-    localStorage.setItem('ecom_notifications', JSON.stringify(notifications));
-  }, [notifications]);
-
-  useEffect(() => {
-    localStorage.setItem('ecom_activities', JSON.stringify(activities));
-  }, [activities]);
-
-  useEffect(() => {
-    localStorage.setItem('ecom_user_profile', JSON.stringify(userProfile));
-  }, [userProfile]);
-
-  // Load products on initial render if empty
-  useEffect(() => {
-    if (products.length === 0) {
-      loadProducts();
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
     }
+    const email = getActiveEmail();
+    if (!email) return;
+    const existingAcc = getAccountData(email) || {};
+    saveAccountData(email, {
+      ...existingAcc,
+      password: existingAcc.password || 'admin123',
+      userProfile,
+      products,
+      categories,
+      notifications,
+      activities,
+    });
+  }, [products, categories, notifications, activities, userProfile]);
+
+  // Switch active account state when user logs in with a different email
+  useEffect(() => {
+    const handleAccountSwitched = (e) => {
+      const email = getActiveEmail();
+      activeEmailRef.current = email;
+      isInitialMount.current = true;
+      const acc = e.detail || getAccountData(email);
+      if (acc) {
+        setProducts(ensureUniqueProductIds(acc.products || (email === 'admin@emart.com' ? INITIAL_PRODUCTS : [])));
+        setCategories(acc.categories || INITIAL_CATEGORIES);
+        setNotifications(sortNotifications(acc.notifications || (email === 'admin@emart.com' ? INITIAL_NOTIFICATIONS : [])));
+        setActivities(sortByNewest(acc.activities || (email === 'admin@emart.com' ? INITIAL_ACTIVITIES : [])));
+        setUserProfile(acc.userProfile || DEFAULT_USER_PROFILE);
+      }
+    };
+
+    window.addEventListener('emart_account_switched', handleAccountSwitched);
+    return () => window.removeEventListener('emart_account_switched', handleAccountSwitched);
   }, []);
+
+
+
 
   const loadProducts = async () => {
     try {
       setLoading(true);
       const data = await fetchProducts();
-      setProducts(data);
+      const newProducts = ensureUniqueProductIds(data);
+      setProducts(newProducts);
+      syncCurrentAccount(newProducts, categories, notifications, activities, userProfile);
       setError(null);
     } catch (err) {
       setError('Could not load products. Using local fallback.');
-      setProducts(INITIAL_PRODUCTS);
     } finally {
       setLoading(false);
     }
   };
 
-  const addActivity = useCallback((action, details) => {
-    const timestamp = Date.now();
-    const newAct = {
-      id: `act-${timestamp}-${Math.random().toString(36).substring(2, 7)}`,
-      action,
-      details,
-      createdAt: timestamp,
-      time: 'Just now',
-      user: userProfile.name || 'Store Admin',
-    };
-    setActivities((prev) => sortByNewest([newAct, ...prev.slice(0, 19)]));
-  }, [userProfile.name]);
+  const addActivity = useCallback(
+    (action, details) => {
+      const timestamp = Date.now();
+      const newAct = {
+        id: `act-${timestamp}-${Math.random().toString(36).substring(2, 7)}`,
+        action,
+        details,
+        createdAt: timestamp,
+        time: 'Just now',
+        user: userProfile.name || 'Store Admin',
+      };
+      setActivities((prev) => sortByNewest([newAct, ...prev.slice(0, 19)]));
+    },
+    [userProfile.name]
+  );
 
   const addNotification = useCallback((title, message, type = 'info') => {
     const timestamp = Date.now();
@@ -251,10 +183,11 @@ export function ProductProvider({ children }) {
   // Product CRUD
   const addProduct = async (productData) => {
     try {
-      const created = await createProduct(productData);
+      await createProduct(productData);
+      const uniqueId = `prod-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
       const newProduct = {
-        id: created.id || Date.now(),
-        sku: productData.sku || `PROD-${productData.category.slice(0, 3).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`,
+        id: uniqueId,
+        sku: productData.sku || `PROD-${(productData.category || 'GEN').slice(0, 3).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`,
         name: productData.name,
         category: productData.category,
         price: Number(productData.price) || 0,
@@ -264,9 +197,16 @@ export function ProductProvider({ children }) {
         status: productData.status || 'active',
         rating: 5.0,
         salesCount: 0,
+        createdAt: Date.now(),
       };
 
-      setProducts((prev) => [newProduct, ...prev]);
+      const email = getActiveEmail();
+      const existingAcc = getAccountData(email) || {};
+      const nextProducts = ensureUniqueProductIds([newProduct, ...products]);
+
+      setProducts(nextProducts);
+      saveAccountData(email, { ...existingAcc, products: nextProducts });
+
       addActivity('Product Added', `Added product "${newProduct.name}" (${newProduct.sku})`);
       addNotification('New Product Added', `Product "${newProduct.name}" has been created.`, 'product');
       return newProduct;
@@ -279,9 +219,13 @@ export function ProductProvider({ children }) {
   const updateProduct = async (id, updatedData) => {
     try {
       await updateProductApi(id, updatedData);
-      setProducts((prev) =>
-        prev.map((p) => (p.id === id ? { ...p, ...updatedData } : p))
-      );
+      const email = getActiveEmail();
+      const existingAcc = getAccountData(email) || {};
+      const nextProducts = products.map((p) => (String(p.id) === String(id) ? { ...p, ...updatedData } : p));
+
+      setProducts(nextProducts);
+      saveAccountData(email, { ...existingAcc, products: nextProducts });
+
       const prodName = updatedData.name || 'Product';
       addActivity('Product Updated', `Updated product details for "${prodName}"`);
       addNotification('Product Updated', `"${prodName}" details were modified.`, 'product');
@@ -293,9 +237,15 @@ export function ProductProvider({ children }) {
 
   const deleteProduct = async (id) => {
     try {
-      const target = products.find((p) => p.id === id);
+      const target = products.find((p) => String(p.id) === String(id));
       await deleteProductApi(id);
-      setProducts((prev) => prev.filter((p) => p.id !== id));
+      const email = getActiveEmail();
+      const existingAcc = getAccountData(email) || {};
+      const nextProducts = products.filter((p) => String(p.id) !== String(id));
+
+      setProducts(nextProducts);
+      saveAccountData(email, { ...existingAcc, products: nextProducts });
+
       if (target) {
         addActivity('Product Deleted', `Removed product "${target.name}"`);
         addNotification('Product Deleted', `Product "${target.name}" was removed.`, 'warning');
@@ -307,42 +257,57 @@ export function ProductProvider({ children }) {
   };
 
   const updateStock = (id, delta) => {
-    setProducts((prev) =>
-      prev.map((p) => {
-        if (p.id === id) {
-          const newStock = Math.max(0, p.stock + delta);
-          const stockDiff = newStock - p.stock;
-          const changeText = stockDiff > 0 ? `+${stockDiff}` : `${stockDiff}`;
-          addActivity(
-            'Stock Changed',
-            `Adjusted stock for "${p.name}" (${changeText} units, total: ${newStock})`
-          );
+    let targetName = 'Product';
+    let newStockVal = 0;
+    let oldStockVal = 0;
 
-          if (newStock === 0) {
-            addNotification('Out of Stock Warning', `"${p.name}" is now out of stock!`, 'warning');
-          } else if (newStock <= 5) {
-            addNotification('Low Stock Warning', `"${p.name}" has only ${newStock} items left.`, 'stock');
-          } else {
-            addNotification('Stock Updated', `Stock for "${p.name}" updated to ${newStock} items.`, 'product');
-          }
+    const nextProducts = products.map((p) => {
+      if (String(p.id) === String(id)) {
+        oldStockVal = p.stock || 0;
+        newStockVal = Math.max(0, oldStockVal + delta);
+        targetName = p.name;
+        return { ...p, stock: newStockVal };
+      }
+      return p;
+    });
 
-          return { ...p, stock: newStock };
-        }
-        return p;
-      })
-    );
+    setProducts(nextProducts);
+
+    addActivity('Stock Changed', `Adjusted stock for "${targetName}" (from ${oldStockVal} to ${newStockVal})`);
+
+    if (newStockVal === 0) {
+      addNotification('Out of Stock Warning 🔴', `"${targetName}" is now completely out of stock!`, 'warning');
+    } else if (newStockVal <= 5 && delta < 0) {
+      addNotification('Low Stock Warning ⚠️', `"${targetName}" has low stock remaining (${newStockVal} items left).`, 'warning');
+    } else if (delta > 0) {
+      addNotification('Stock Replenished 📦', `Restocked "${targetName}" (+${delta} units). Total stock is now ${newStockVal} items.`, 'stock');
+    } else {
+      addNotification('Stock Updated 📦', `Stock for "${targetName}" updated to ${newStockVal} items.`, 'info');
+    }
   };
 
   const bulkDeleteProducts = (ids) => {
-    setProducts((prev) => prev.filter((p) => !ids.includes(p.id)));
+    const stringIds = ids.map(String);
+    const email = getActiveEmail();
+    const existingAcc = getAccountData(email) || {};
+    const nextProducts = products.filter((p) => !stringIds.includes(String(p.id)));
+
+    setProducts(nextProducts);
+    saveAccountData(email, { ...existingAcc, products: nextProducts });
+
     addActivity('Bulk Delete', `Deleted ${ids.length} products from inventory`);
     addNotification('Bulk Deletion', `${ids.length} products were deleted.`, 'warning');
   };
 
   const bulkUpdateCategory = (ids, newCategory) => {
-    setProducts((prev) =>
-      prev.map((p) => (ids.includes(p.id) ? { ...p, category: newCategory } : p))
-    );
+    const stringIds = ids.map(String);
+    const email = getActiveEmail();
+    const existingAcc = getAccountData(email) || {};
+    const nextProducts = products.map((p) => (stringIds.includes(String(p.id)) ? { ...p, category: newCategory } : p));
+
+    setProducts(nextProducts);
+    saveAccountData(email, { ...existingAcc, products: nextProducts });
+
     addActivity('Bulk Update', `Updated category to "${newCategory}" for ${ids.length} products`);
     addNotification('Bulk Category Update', `Updated category to "${newCategory}" for ${ids.length} products.`, 'category');
   };
@@ -369,7 +334,13 @@ export function ProductProvider({ children }) {
       color: categoryData.color || 'indigo',
     };
 
-    setCategories((prev) => [...prev, newCat]);
+    const email = getActiveEmail();
+    const existingAcc = getAccountData(email) || {};
+    const nextCats = [...categories, newCat];
+
+    setCategories(nextCats);
+    saveAccountData(email, { ...existingAcc, categories: nextCats });
+
     addActivity('Category Created', `Created category "${newCat.name}"`);
     addNotification('New Category', `Category "${newCat.name}" added.`, 'category');
   };

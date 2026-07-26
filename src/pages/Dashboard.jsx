@@ -1,18 +1,20 @@
 import { useState, useEffect } from 'react';
 import { FaRupeeSign, FaShoppingCart, FaBoxOpen, FaUsers, FaExclamationTriangle } from 'react-icons/fa';
 import {
-  Package,
-  Tags,
-  AlertTriangle,
-  Plus,
-  ArrowRight,
-  ShieldCheck,
-  Zap,
-  Activity,
-  Boxes,
-  PlusCircle,
-  MinusCircle,
-} from 'lucide-react';
+  LuPackage as Package,
+  LuTags as Tags,
+  LuPlus as Plus,
+  LuArrowRight as ArrowRight,
+  LuShieldCheck as ShieldCheck,
+  LuZap as Zap,
+  LuActivity as Activity,
+  LuBoxes as Boxes,
+} from 'react-icons/lu';
+import {
+  FiPlusCircle as PlusCircle,
+  FiMinusCircle as MinusCircle,
+  FiAlertTriangle as AlertTriangle,
+} from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import { useProducts } from '../context/ProductContext';
 import { useAuth } from '../context/AuthContext';
@@ -84,7 +86,7 @@ export default function Dashboard() {
     };
   });
 
-  const activeName = currentUser?.name || userProfile?.name || 'Ayan Koley';
+  const activeName = currentUser?.name || userProfile?.name || 'Milan Mandal';
 
   return (
     <div className="space-y-6">
@@ -194,13 +196,13 @@ export default function Dashboard() {
                 {[...outOfStockProducts, ...lowStockProducts].slice(0, 5).map((product) => (
                   <div
                     key={product.id}
-                    className="py-3 flex flex-col xs:flex-row xs:items-center justify-between gap-2.5 min-w-0"
+                    className="py-3 flex items-center justify-between gap-3 min-w-0"
                   >
-                    <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
                       <img
                         src={product.image}
                         alt={product.name}
-                        className="w-11 h-11 rounded-xl object-cover border border-slate-200 dark:border-slate-800 shrink-0"
+                        className="w-10 h-10 rounded-xl object-cover border border-slate-200 dark:border-slate-800 shrink-0"
                       />
                       <div className="min-w-0">
                         <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate">
@@ -212,7 +214,7 @@ export default function Dashboard() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-3 shrink-0">
+                    <div className="flex items-center gap-2.5 shrink-0">
                       <StockBadge stock={product.stock} />
 
                       <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-900 p-1.5 rounded-xl border border-slate-200 dark:border-slate-800">

@@ -43,20 +43,20 @@ export default function MainLayout() {
   return (
     <div className="min-h-screen relative bg-slate-50 dark:bg-[#0b0f17] text-slate-900 dark:text-slate-100 transition-colors duration-200 overflow-x-hidden">
       {/* Mobile Drawer Overlay Backdrop */}
-      {sidebarOpen && (
-        <div
-          onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 lg:hidden transition-opacity animate-in fade-in cursor-pointer"
-          aria-hidden="true"
-        />
-      )}
+      <div
+        onClick={() => setSidebarOpen(false)}
+        className={`fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 lg:hidden transition-opacity duration-500 ease-in-out cursor-pointer ${
+          sidebarOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+        aria-hidden="true"
+      />
 
       {/* Sidebar Component */}
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       {/* Main Content Area */}
       <div
-        className={`transition-all duration-300 ease-in-out min-h-screen flex flex-col relative z-10 ml-0 ${
+        className={`transition-all duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] min-h-screen flex flex-col relative z-10 ml-0 ${
           sidebarOpen ? 'lg:ml-72' : 'lg:ml-20'
         }`}
       >

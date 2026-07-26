@@ -1,5 +1,16 @@
 import { useState } from 'react';
-import { Settings as SettingsIcon, Moon, Sun, Save, Lock, BellRing, ShieldCheck, Key, Eye, EyeOff } from 'lucide-react';
+import {
+  LuSettings as SettingsIcon,
+  LuMoon as Moon,
+  LuSun as Sun,
+  LuSave as Save,
+  LuLock as Lock,
+  LuShieldCheck as ShieldCheck,
+  LuKey as Key,
+  LuEye as Eye,
+  LuEyeOff as EyeOff,
+} from 'react-icons/lu';
+import { FiBell as BellRing } from 'react-icons/fi';
 import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';

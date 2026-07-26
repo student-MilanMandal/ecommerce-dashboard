@@ -1,6 +1,17 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ShieldCheck, User, Mail, Lock, ArrowRight, CheckCircle2, KeyRound, X, Check, Eye, EyeOff } from 'lucide-react';
+import {
+  LuShieldCheck as ShieldCheck,
+  LuUser as User,
+  LuMail as Mail,
+  LuLock as Lock,
+  LuArrowRight as ArrowRight,
+  LuX as X,
+  LuCheck as Check,
+  LuEye as Eye,
+  LuEyeOff as EyeOff,
+} from 'react-icons/lu';
+import { FiCheckCircle as CheckCircle2, FiKey as KeyRound } from 'react-icons/fi';
 import loginImg from '../assets/loginImage.jpeg';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';

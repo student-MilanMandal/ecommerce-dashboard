@@ -1,5 +1,9 @@
 import { useState } from 'react';
-import { FileText, Download, Printer } from 'lucide-react';
+import {
+  LuFileText as FileText,
+  LuDownload as Download,
+  LuPrinter as Printer,
+} from 'react-icons/lu';
 import logoImg from '../assets/wmremove-transformed.jpeg';
 import { useToast } from '../context/ToastContext';
 import { useProducts } from '../context/ProductContext';

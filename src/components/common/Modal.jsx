@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { LuX as X } from 'react-icons/lu';
 
 export default function Modal({ isOpen, onClose, title, description, icon: Icon, children, maxWidth = 'max-w-md' }) {
   if (!isOpen) return null;

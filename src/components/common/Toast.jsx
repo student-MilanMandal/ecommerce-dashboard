@@ -1,4 +1,12 @@
-import { CheckCircle, AlertCircle, AlertTriangle, Info, X } from 'lucide-react';
+import {
+  LuInfo as Info,
+  LuX as X,
+} from 'react-icons/lu';
+import {
+  FiCheckCircle as CheckCircle,
+  FiAlertCircle as AlertCircle,
+  FiAlertTriangle as AlertTriangle,
+} from 'react-icons/fi';
 
 const icons = {
   success: <CheckCircle className="w-5 h-5 text-emerald-500 shrink-0" />,

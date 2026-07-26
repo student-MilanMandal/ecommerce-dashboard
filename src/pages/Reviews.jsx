@@ -1,14 +1,20 @@
 import { useState } from 'react';
-import { Star, CheckCircle, XCircle, Trash2, Plus, Search, Filter, MessageSquare, Check, X } from 'lucide-react';
+import {
+  LuStar as Star,
+  LuTrash2 as Trash2,
+  LuPlus as Plus,
+  LuSearch as Search,
+  LuFilter as Filter,
+  LuMessageSquare as MessageSquare,
+  LuCheck as Check,
+  LuX as X,
+} from 'react-icons/lu';
+import { FiCheckCircle as CheckCircle, FiXCircle as XCircle } from 'react-icons/fi';
 import { useProducts } from '../context/ProductContext';
 import { useToast } from '../context/ToastContext';
 import ConfirmModal from '../components/modals/ConfirmModal';
+import { INITIAL_REVIEWS } from '../services/data';
 
-const INITIAL_REVIEWS = [
-  { id: 'r1', productId: 101, product: 'Wireless Noise-Canceling Headphones', user: 'Rahul S.', rating: 5, comment: 'Exceptional active noise cancellation! Battery life easily lasts 3 days of regular use.', date: '2026-07-24', status: 'Approved' },
-  { id: 'r2', productId: 103, product: 'Minimalist Chronograph Watch', user: 'Priya P.', rating: 4, comment: 'Very stylish look and solid build quality. Leather strap feels premium.', date: '2026-07-23', status: 'Approved' },
-  { id: 'r3', productId: 104, product: 'Smart Ceramic Coffee Maker', user: 'Vikram S.', rating: 2, comment: 'Had difficulty syncing with wifi app initially. Brew taste is good though.', date: '2026-07-22', status: 'Pending' },
-];
 
 export default function Reviews() {
   const { products, addNotification, addActivity } = useProducts();

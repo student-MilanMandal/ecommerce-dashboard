@@ -1,18 +1,25 @@
 import { useState } from 'react';
-import { Users as UsersIcon, Plus, Search, Mail, Phone, Calendar, ShoppingBag, Download, Pencil, Trash2, X, Check } from 'lucide-react';
+import {
+  LuUsers as UsersIcon,
+  LuPlus as Plus,
+  LuSearch as Search,
+  LuMail as Mail,
+  LuPhone as Phone,
+  LuCalendar as Calendar,
+  LuShoppingBag as ShoppingBag,
+  LuDownload as Download,
+  LuPencil as Pencil,
+  LuTrash2 as Trash2,
+  LuX as X,
+  LuCheck as Check,
+} from 'react-icons/lu';
 import { formatCurrency } from '../utils/formatters';
 import { useToast } from '../context/ToastContext';
 import { exportToCSV } from '../utils/exportCSV';
 import ConfirmModal from '../components/modals/ConfirmModal';
-
-const INITIAL_CUSTOMERS = [
-  { id: 'c1', name: 'Rahul Sharma', email: 'rahul.sharma@example.com', phone: '+91 98765 43210', totalOrders: 14, totalSpent: 48500, joined: 'Jan 2025', status: 'Active' },
-  { id: 'c2', name: 'Priya Patel', email: 'priya.patel@example.com', phone: '+91 98123 45678', totalOrders: 8, totalSpent: 26900, joined: 'Feb 2025', status: 'Active' },
-  { id: 'c3', name: 'Amit Kumar', email: 'amit.k@example.com', phone: '+91 97654 32109', totalOrders: 5, totalSpent: 19400, joined: 'Mar 2025', status: 'Active' },
-  { id: 'c4', name: 'Sneha Roy', email: 'sneha.roy@example.com', phone: '+91 96543 21098', totalOrders: 2, totalSpent: 4998, joined: 'May 2025', status: 'Inactive' },
-];
-
+import { INITIAL_CUSTOMERS } from '../services/data';
 import { useProducts } from '../context/ProductContext';
+
 
 export default function Customers() {
   const {

@@ -1,24 +1,25 @@
 import { useState, useMemo } from 'react';
 import {
-  Plus,
-  Search,
-  Grid,
-  List,
-  Download,
-  Trash2,
-  Pencil,
-  Minus,
-  RefreshCw,
-  Tag,
-  Package,
-} from 'lucide-react';
+  LuPlus as Plus,
+  LuSearch as Search,
+  LuList as List,
+  LuDownload as Download,
+  LuTrash2 as Trash2,
+  LuPencil as Pencil,
+  LuMinus as Minus,
+  LuRefreshCw as RefreshCw,
+  LuTag as Tag,
+  LuPackage as Package,
+} from 'react-icons/lu';
+import { FiGrid as Grid } from 'react-icons/fi';
 import { useProducts } from '../context/ProductContext';
 import StockBadge from '../components/common/StockBadge';
 import ConfirmModal from '../components/modals/ConfirmModal';
 import ProductModal from '../components/modals/ProductModal';
 import ProductCard from '../components/products/ProductCard';
 import { useToast } from '../context/ToastContext';
-import { formatCurrency, exportToCSV } from '../utils/formatters';
+import { formatCurrency } from '../utils/formatters';
+import { exportToCSV } from '../utils/exportCSV';
 
 import { useLocation } from 'react-router-dom';
 
@@ -82,7 +83,7 @@ export default function Products() {
         if (sortBy === 'price-high') return b.price - a.price;
         if (sortBy === 'stock-low') return a.stock - b.stock;
         if (sortBy === 'name') return a.name.localeCompare(b.name);
-        return (b.id || 0) - (a.id || 0);
+        return (b.createdAt || 0) - (a.createdAt || 0) || String(b.id).localeCompare(String(a.id));
       });
   }, [products, searchQuery, selectedCategory, stockFilter, sortBy]);
 
@@ -477,7 +478,7 @@ export default function Products() {
                         </div>
                       </td>
                       <td className="p-4">
-                        <div className="flex flex-col gap-1.5 items-start">
+                        <div className="flex flex-row items-center gap-2 whitespace-nowrap">
                           <StockBadge stock={product.stock} />
                           <button
                             onClick={() =>

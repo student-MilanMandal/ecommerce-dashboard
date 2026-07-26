@@ -1,25 +1,25 @@
 import { NavLink } from 'react-router-dom';
 import logoImg from '../../assets/wmremove-transformed.jpeg';
 import {
-  LayoutDashboard,
-  Package,
-  Tags,
-  Boxes,
-  Award,
-  ShoppingBag,
-  Users,
-  Star,
-  Ticket,
-  BarChart3,
-  FileText,
-  Bell,
-  Image,
-  UserCheck,
-  Settings,
-  User,
-  ChevronRight,
-  X,
-} from 'lucide-react';
+  LuLayoutGrid as LayoutDashboard,
+  LuPackage as Package,
+  LuTags as Tags,
+  LuBoxes as Boxes,
+  LuAward as Award,
+  LuShoppingBag as ShoppingBag,
+  LuUsers as Users,
+  LuStar as Star,
+  LuTicket as Ticket,
+  LuFileText as FileText,
+  LuBell as Bell,
+  LuImage as Image,
+  LuUserCheck as UserCheck,
+  LuSettings as Settings,
+  LuUser as User,
+  LuChevronRight as ChevronRight,
+  LuX as X,
+} from 'react-icons/lu';
+import { FiBarChart2 as BarChart3 } from 'react-icons/fi';
 import { useProducts } from '../../context/ProductContext';
 
 export default function Sidebar({ isOpen, onClose }) {
@@ -83,7 +83,7 @@ export default function Sidebar({ isOpen, onClose }) {
 
   return (
     <aside
-      className={`fixed left-0 top-0 h-screen bg-white dark:bg-[#0f172a]/95 backdrop-blur-xl text-slate-700 dark:text-slate-200 z-50 flex flex-col transition-all duration-300 ease-in-out border-r border-slate-200 dark:border-slate-800/80 shadow-2xl ${
+      className={`fixed left-0 top-0 h-screen bg-white dark:bg-[#0f172a]/95 backdrop-blur-2xl text-slate-700 dark:text-slate-200 z-50 flex flex-col transition-all duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] border-r border-slate-200 dark:border-slate-800/80 shadow-2xl ${
         isOpen
           ? 'translate-x-0 w-72'
           : '-translate-x-full lg:translate-x-0 lg:w-20'
@@ -92,13 +92,13 @@ export default function Sidebar({ isOpen, onClose }) {
       {/* Brand Header */}
       <div className="h-16 flex items-center justify-between px-4 border-b border-slate-200 dark:border-slate-800/80 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 dark:border-slate-700 flex items-center justify-center shadow-md shrink-0 overflow-hidden">
+          <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 dark:border-slate-700 flex items-center justify-center shadow-md shrink-0 overflow-hidden group-hover:scale-105 transition-transform">
             <img src={logoImg} alt="E-Mart Logo" className="w-full h-full object-cover" />
           </div>
 
           <div
-            className={`transition-all duration-300 ease-in-out overflow-hidden min-w-0 ${
-              isOpen ? 'opacity-100 max-w-[180px]' : 'opacity-0 max-w-0 pointer-events-none'
+            className={`transition-all duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] overflow-hidden min-w-0 ${
+              isOpen ? 'opacity-100 max-w-[180px] translate-x-0' : 'opacity-0 max-w-0 -translate-x-3 pointer-events-none'
             }`}
           >
             <h1 className="font-extrabold text-slate-900 dark:text-white text-base tracking-tight leading-tight truncate">
@@ -125,8 +125,8 @@ export default function Sidebar({ isOpen, onClose }) {
         {navSections.map((section) => (
           <div key={section.title} className="space-y-1">
             <p
-              className={`px-3 text-[11px] font-extrabold text-slate-400 dark:text-slate-400 uppercase tracking-widest transition-all duration-300 ease-in-out overflow-hidden whitespace-nowrap ${
-                isOpen ? 'opacity-100 max-h-6 mb-1.5' : 'opacity-0 max-h-0 mb-0 pointer-events-none'
+              className={`px-3 text-[11px] font-extrabold text-slate-400 dark:text-slate-400 uppercase tracking-widest transition-all duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] overflow-hidden whitespace-nowrap ${
+                isOpen ? 'opacity-100 max-h-6 mb-1.5 translate-x-0' : 'opacity-0 max-h-0 mb-0 -translate-x-2 pointer-events-none'
               }`}
             >
               {section.title}
@@ -139,7 +139,7 @@ export default function Sidebar({ isOpen, onClose }) {
                 end={item.path === '/'}
                 onClick={handleNavClick}
                 className={({ isActive }) =>
-                  `flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all duration-300 font-semibold text-xs sm:text-sm group ${
+                  `relative flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all duration-300 font-semibold text-xs sm:text-sm group ${
                     isActive
                       ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30 font-extrabold'
                       : 'hover:bg-slate-100 dark:hover:bg-slate-800/90 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -148,18 +148,18 @@ export default function Sidebar({ isOpen, onClose }) {
               >
                 {({ isActive }) => (
                   <>
-                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
                       <item.icon
-                        size={18}
-                        className={`shrink-0 transition-transform group-hover:scale-110 ${
+                        size={19}
+                        className={`shrink-0 transition-transform duration-300 group-hover:scale-110 ${
                           isActive
                             ? 'text-white'
                             : 'text-slate-400 dark:text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-100'
                         }`}
                       />
                       <span
-                        className={`transition-all duration-300 ease-in-out truncate whitespace-nowrap overflow-hidden ${
-                          isOpen ? 'opacity-100 max-w-[150px]' : 'opacity-0 max-w-0 pointer-events-none'
+                        className={`transition-all duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] truncate whitespace-nowrap overflow-hidden ${
+                          isOpen ? 'opacity-100 max-w-[160px] translate-x-0' : 'opacity-0 max-w-0 -translate-x-2 pointer-events-none'
                         }`}
                       >
                         {item.name}
@@ -167,8 +167,8 @@ export default function Sidebar({ isOpen, onClose }) {
                     </div>
 
                     <div
-                      className={`flex items-center gap-1.5 shrink-0 transition-all duration-300 ease-in-out overflow-hidden ${
-                        isOpen ? 'opacity-100 max-w-[60px]' : 'opacity-0 max-w-0 pointer-events-none'
+                      className={`flex items-center gap-1.5 shrink-0 transition-all duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] overflow-hidden ${
+                        isOpen ? 'opacity-100 max-w-[60px] translate-x-0' : 'opacity-0 max-w-0 -translate-x-2 pointer-events-none'
                       }`}
                     >
                       {item.badge !== null && item.badge !== undefined && (
@@ -190,6 +190,13 @@ export default function Sidebar({ isOpen, onClose }) {
                         }`}
                       />
                     </div>
+
+                    {/* Floating Tooltip on Collapsed Desktop Sidebar */}
+                    {!isOpen && (
+                      <div className="hidden lg:block opacity-0 group-hover:opacity-100 translate-x-2 group-hover:translate-x-0 pointer-events-none absolute left-full ml-3 px-3 py-1.5 bg-slate-900 dark:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-xl z-50 transition-all duration-200 whitespace-nowrap border border-slate-700">
+                        {item.name}
+                      </div>
+                    )}
                   </>
                 )}
               </NavLink>

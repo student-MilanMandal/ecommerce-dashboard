@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { Image, Plus, Trash2, Pencil } from 'lucide-react';
+import {
+  LuImage as Image,
+  LuPlus as Plus,
+  LuTrash2 as Trash2,
+  LuPencil as Pencil,
+} from 'react-icons/lu';
 import { useToast } from '../context/ToastContext';
 import { useProducts } from '../context/ProductContext';
+import { INITIAL_BANNERS } from '../services/data';
 
-const INITIAL_BANNERS = [
-  { id: 'bn1', title: 'Summer Electronics Sale', subtitle: 'Up to 40% OFF on premium headphones & laptops', image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop&q=80', status: 'Active' },
-  { id: 'bn2', title: 'New Arrival Fashion Collection', subtitle: 'Explore trendy apparel for the new season', image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=800&auto=format&fit=crop&q=80', status: 'Active' },
-];
 
 export default function Banners() {
   const [banners, setBanners] = useState(INITIAL_BANNERS);

@@ -1,6 +1,11 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Tag, Check, AlertCircle } from 'lucide-react';
+import {
+  LuX as X,
+  LuTag as Tag,
+  LuCheck as Check,
+} from 'react-icons/lu';
+import { FiAlertCircle as AlertCircle } from 'react-icons/fi';
 import { useProducts } from '../../context/ProductContext';
 
 export const CATEGORY_COLORS = [

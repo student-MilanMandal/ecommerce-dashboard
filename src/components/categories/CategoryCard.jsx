@@ -1,4 +1,11 @@
-import { Tags, Pencil, Trash2, ArrowRight, Package, IndianRupee } from 'lucide-react';
+import {
+  LuTags as Tags,
+  LuPencil as Pencil,
+  LuTrash2 as Trash2,
+  LuArrowRight as ArrowRight,
+  LuPackage as Package,
+  LuIndianRupee as IndianRupee,
+} from 'react-icons/lu';
 import { formatCurrency } from '../../utils/formatters';
 
 export default function CategoryCard({

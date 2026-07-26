@@ -1,5 +1,17 @@
 import { useState, useMemo } from 'react';
-import { Plus, Tags, Pencil, Trash2, Search, Filter, Grid, List, ArrowRight, Package, IndianRupee } from 'lucide-react';
+import {
+  LuPlus as Plus,
+  LuTags as Tags,
+  LuPencil as Pencil,
+  LuTrash2 as Trash2,
+  LuSearch as Search,
+  LuFilter as Filter,
+  LuList as List,
+  LuArrowRight as ArrowRight,
+  LuPackage as Package,
+  LuIndianRupee as IndianRupee,
+} from 'react-icons/lu';
+import { FiGrid as Grid } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import { useProducts } from '../context/ProductContext';
 import CategoryModal, { CATEGORY_COLORS } from '../components/modals/CategoryModal';

@@ -1,7 +1,15 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useForm } from 'react-hook-form';
-import { X, Sparkles, Image as ImageIcon, IndianRupee, Layers, Tag, Check } from 'lucide-react';
+import {
+  LuX as X,
+  LuSparkles as Sparkles,
+  LuImage as ImageIcon,
+  LuIndianRupee as IndianRupee,
+  LuLayers as Layers,
+  LuTag as Tag,
+  LuCheck as Check,
+} from 'react-icons/lu';
 import { useProducts } from '../../context/ProductContext';
 
 export default function ProductModal({ isOpen, onClose, product = null, onSave }) {

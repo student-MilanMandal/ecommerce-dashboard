@@ -1,5 +1,14 @@
 import { useState } from 'react';
-import { ShoppingBag, Eye, Search, Filter, CheckCircle2, Clock, Truck, XCircle, DollarSign } from 'lucide-react';
+import {
+  LuShoppingBag as ShoppingBag,
+  LuEye as Eye,
+  LuSearch as Search,
+  LuFilter as Filter,
+  LuClock as Clock,
+  LuTruck as Truck,
+  LuDollarSign as DollarSign,
+} from 'react-icons/lu';
+import { FiCheckCircle as CheckCircle2, FiXCircle as XCircle } from 'react-icons/fi';
 import { formatCurrency } from '../utils/formatters';
 import { useToast } from '../context/ToastContext';
 import { useProducts } from '../context/ProductContext';

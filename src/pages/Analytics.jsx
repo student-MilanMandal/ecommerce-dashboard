@@ -1,4 +1,12 @@
-import { TrendingUp, Users, ShoppingCart, IndianRupee, Package, Tags, ArrowRight } from 'lucide-react';
+import {
+  LuTrendingUp as TrendingUp,
+  LuUsers as Users,
+  LuShoppingCart as ShoppingCart,
+  LuIndianRupee as IndianRupee,
+  LuPackage as Package,
+  LuTags as Tags,
+  LuArrowRight as ArrowRight,
+} from 'react-icons/lu';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -17,44 +25,10 @@ import { formatCurrency } from '../utils/formatters';
 import { useProducts } from '../context/ProductContext';
 import { useNavigate } from 'react-router-dom';
 
+
 const CATEGORY_COLORS = ['#6366f1', '#10b981', '#a855f7', '#f59e0b', '#ec4899', '#06b6d4'];
 
-const renderCustomizedLabel = ({ cx, cy, midAngle, x, y, textAnchor, name, percent, fill }) => {
-  const pct = Math.round((percent || 0) * 100);
 
-  // Normalize angle (Recharts 0 = right, 90 = top, 180 = left, 270 = bottom)
-  const normAngle = ((midAngle % 360) + 360) % 360;
-  const isTop = normAngle >= 60 && normAngle <= 120;
-  const isBottom = normAngle >= 240 && normAngle <= 300;
-
-  let finalAnchor = textAnchor;
-  let dy = 4;
-  let finalX = x;
-
-  if (isTop) {
-    finalAnchor = 'middle';
-    dy = -10;
-  } else if (isBottom) {
-    finalAnchor = 'middle';
-    dy = 16;
-  } else {
-    // 6px padding between line tip and text for side labels
-    finalX = textAnchor === 'start' ? x + 6 : x - 6;
-  }
-
-  return (
-    <text
-      x={finalX}
-      y={y}
-      fill={fill}
-      textAnchor={finalAnchor}
-      dominantBaseline="central"
-      dy={dy}
-    >
-      {`${name} (${pct}%)`}
-    </text>
-  );
-};
 
 export default function Analytics() {
   const { products, categories, orders } = useProducts();
@@ -88,15 +62,27 @@ export default function Analytics() {
   ];
 
   const categoryShareData = categories.map((cat, idx) => {
-    const catProds = products.filter((p) => p.category === cat.id);
+    const catProds = products.filter(
+      (p) =>
+        p.category === cat.id ||
+        p.category === cat.name ||
+        (p.category && String(p.category).toLowerCase() === String(cat.id).toLowerCase()) ||
+        (p.category && String(p.category).toLowerCase() === String(cat.name).toLowerCase())
+    );
     const valuation = catProds.reduce((sum, p) => sum + (p.price || 0) * (p.stock || 0), 0);
     return {
       name: cat.name,
-      value: valuation || 5000,
+      value: valuation,
       count: catProds.length,
       color: CATEGORY_COLORS[idx % CATEGORY_COLORS.length],
     };
   });
+
+  const totalShareValuation = categoryShareData.reduce((sum, item) => sum + item.value, 0);
+
+  const chartPieData = totalShareValuation > 0
+    ? categoryShareData.filter((item) => item.value > 0)
+    : [{ name: 'Empty Catalog', value: 1, color: '#94a3b8' }];
 
   return (
     <div className="space-y-6">
@@ -201,7 +187,7 @@ export default function Analytics() {
         </div>
 
         {/* Category Share Pie Chart */}
-        <div className="bg-white dark:bg-[#0f172a] p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div className="bg-white dark:bg-[#0f172a] p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 flex flex-col justify-between">
           <div>
             <h3 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
               <Tags size={18} className="text-indigo-500" /> Category Valuation Breakdown
@@ -209,25 +195,59 @@ export default function Analytics() {
             <p className="text-xs text-slate-400 mt-0.5">Distribution of catalog valuation across product categories</p>
           </div>
 
-          <div className="h-64 w-full pt-2">
+          <div className="h-56 w-full relative flex items-center justify-center">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
-                  data={categoryShareData}
+                  data={chartPieData}
                   dataKey="value"
                   nameKey="name"
                   cx="50%"
                   cy="50%"
-                  outerRadius={70}
-                  label={renderCustomizedLabel}
+                  innerRadius={50}
+                  outerRadius={75}
+                  paddingAngle={3}
                 >
-                  {categoryShareData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  {chartPieData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} cornerRadius={4} />
                   ))}
                 </Pie>
-                <Tooltip formatter={(val) => [`₹${val.toLocaleString()}`, 'Valuation']} contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '12px', color: '#fff' }} />
+                <Tooltip
+                  formatter={(val, name, item) => [
+                    totalShareValuation > 0
+                      ? `${formatCurrency(val)} (${Math.round((val / totalShareValuation) * 100)}%)`
+                      : 'No Products',
+                    'Valuation',
+                  ]}
+                  contentStyle={{
+                    backgroundColor: '#0f172a',
+                    borderColor: '#334155',
+                    borderRadius: '12px',
+                    color: '#fff',
+                    fontSize: '12px',
+                  }}
+                />
               </PieChart>
             </ResponsiveContainer>
+          </div>
+
+          {/* Clean Responsive Legend Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+            {categoryShareData.map((item) => {
+              const pct = totalShareValuation > 0 ? Math.round((item.value / totalShareValuation) * 100) : 0;
+              return (
+                <div
+                  key={item.name}
+                  className="flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-100 dark:border-slate-800/80 text-xs min-w-0"
+                >
+                  <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-bold text-slate-800 dark:text-white text-[11px] truncate">{item.name}</p>
+                    <p className="text-[10px] text-slate-400 font-semibold">{pct}% • {formatCurrency(item.value)}</p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

@@ -1,4 +1,11 @@
-import { Pencil, Trash2, Plus, Minus, Tag, Star } from 'lucide-react';
+import {
+  LuPencil as Pencil,
+  LuTrash2 as Trash2,
+  LuPlus as Plus,
+  LuMinus as Minus,
+  LuTag as Tag,
+  LuStar as Star,
+} from 'react-icons/lu';
 import StockBadge from '../common/StockBadge';
 import { useProducts } from '../../context/ProductContext';
 

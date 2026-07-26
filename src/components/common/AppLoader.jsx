@@ -85,7 +85,7 @@ export default function AppLoader() {
               cx="60"
               cy="60"
               r={radius}
-              className="text-indigo-500 dark:text-amber-400 drop-shadow-[0_0_16px_rgba(99,102,241,0.85)] dark:drop-shadow-[0_0_16px_rgba(251,191,36,0.85)] transition-all duration-75 ease-out"
+              className="text-indigo-500 dark:text-amber-400 drop-shadow-[0_0_16px_rgba(99,102,241,0.85)] dark:drop-shadow-[0_0_16px_rgba(251,191,36,0.85)] transition-all duration-200 ease-out"
               strokeWidth="3.5"
               strokeDasharray={circumference}
               strokeDashoffset={strokeDashoffset}

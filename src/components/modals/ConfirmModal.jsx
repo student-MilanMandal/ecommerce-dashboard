@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
-import { AlertTriangle, X } from 'lucide-react';
+import { LuX as X } from 'react-icons/lu';
+import { FiAlertTriangle as AlertTriangle } from 'react-icons/fi';
 
 export default function ConfirmModal({
   isOpen,

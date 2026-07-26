@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { Ticket, Plus, Trash2, CheckCircle2, Clock } from 'lucide-react';
+import {
+  LuTicket as Ticket,
+  LuPlus as Plus,
+  LuTrash2 as Trash2,
+  LuClock as Clock,
+} from 'react-icons/lu';
+import { FiCheckCircle as CheckCircle2 } from 'react-icons/fi';
 import { useToast } from '../context/ToastContext';
 import { useProducts } from '../context/ProductContext';
+import { INITIAL_COUPONS } from '../services/data';
 
-const INITIAL_COUPONS = [
-  { id: 'c1', code: 'SUMMER25', discount: '25% OFF', type: 'Percentage', minSpend: 1999, status: 'Active', validUntil: '2026-08-31' },
-  { id: 'c2', code: 'FLAT500', discount: '₹500 OFF', type: 'Fixed Amount', minSpend: 4999, status: 'Active', validUntil: '2026-09-15' },
-  { id: 'c3', code: 'WELCOME10', discount: '10% OFF', type: 'Percentage', minSpend: 999, status: 'Expired', validUntil: '2026-06-30' },
-];
 
 export default function Coupons() {
   const [coupons, setCoupons] = useState(INITIAL_COUPONS);
@@ -41,20 +43,22 @@ export default function Coupons() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-            Discount Coupons
-            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
+              Discount Coupons
+            </h1>
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800/60 shrink-0">
               {coupons.length} coupons
             </span>
-          </h1>
+          </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Configure promotional discount codes and cart checkout incentives.</p>
         </div>
 
         <button
           onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-md cursor-pointer"
+          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-md cursor-pointer whitespace-nowrap self-start sm:self-auto shrink-0"
         >
           <Plus size={16} /> Create Coupon
         </button>

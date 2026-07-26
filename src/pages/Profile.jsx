@@ -1,5 +1,12 @@
 import { useState } from 'react';
-import { User, Mail, Shield, Save, Upload, Camera } from 'lucide-react';
+import {
+  LuUser as User,
+  LuMail as Mail,
+  LuShield as Shield,
+  LuSave as Save,
+  LuUpload as Upload,
+  LuCamera as Camera,
+} from 'react-icons/lu';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 

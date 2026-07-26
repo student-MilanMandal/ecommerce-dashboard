@@ -1,5 +1,12 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertTriangle, Home, ArrowLeft, Package, ShoppingCart, Users, Settings } from 'lucide-react';
+import {
+  LuArrowLeft as ArrowLeft,
+  LuPackage as Package,
+  LuShoppingCart as ShoppingCart,
+  LuUsers as Users,
+  LuSettings as Settings,
+} from 'react-icons/lu';
+import { FiAlertTriangle as AlertTriangle, FiHome as Home } from 'react-icons/fi';
 import logoImg from '../assets/wmremove-transformed.jpeg';
 
 export default function NotFound() {

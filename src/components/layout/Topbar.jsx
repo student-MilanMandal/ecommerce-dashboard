@@ -1,17 +1,18 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Menu,
-  Search,
-  Bell,
-  Moon,
-  Sun,
-  User,
-  Settings,
-  LogOut,
-  ChevronDown,
-  Sparkles,
-} from 'lucide-react';
+  LuMenu as Menu,
+  LuX as X,
+  LuSearch as Search,
+  LuBell as Bell,
+  LuMoon as Moon,
+  LuSun as Sun,
+  LuUser as User,
+  LuSettings as Settings,
+  LuLogOut as LogOut,
+  LuChevronDown as ChevronDown,
+  LuSparkles as Sparkles,
+} from 'react-icons/lu';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { useProducts } from '../../context/ProductContext';
@@ -51,11 +52,21 @@ export default function Topbar({ sidebarOpen, setSidebarOpen, globalSearch, setG
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const activeName = authUser?.name || userProfile?.name || 'Ayan Koley';
-  const activeEmail = authUser?.email || userProfile?.email || 'admin@ecommerce.com';
-  const activeAvatar = authUser?.avatar || userProfile?.avatar;
+  const activeName = authUser?.name || userProfile?.name || 'Milan Mandal';
+  const activeEmail = authUser?.email || userProfile?.email || localStorage.getItem('emart_active_email') || 'milan@emart.com';
+  const rawAvatar = authUser?.avatar || userProfile?.avatar;
+  const activeAvatar = (!rawAvatar || rawAvatar.includes('ui-avatars.com'))
+    ? `https://ui-avatars.com/api/?name=${encodeURIComponent(activeName)}&background=6366f1&color=fff&bold=true&size=128`
+    : rawAvatar;
   const activeRole = authUser?.role || userProfile?.role || 'Store Admin';
-  const activeInitials = authUser?.initials || userProfile?.initials || 'AK';
+  const activeInitials = (() => {
+    if (!activeName) return 'AK';
+    const words = activeName.trim().split(/\s+/);
+    if (words.length >= 2) {
+      return (words[0][0] + words[1][0]).toUpperCase();
+    }
+    return activeName.slice(0, 2).toUpperCase();
+  })();
   const activeStatus = authUser?.status || userProfile?.status || 'Online';
 
   const handleProfileSave = (updatedData) => {
@@ -75,12 +86,19 @@ export default function Topbar({ sidebarOpen, setSidebarOpen, globalSearch, setG
     <header className="h-16 bg-white/90 dark:bg-[#0f172a]/90 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between px-3 sm:px-6 sticky top-0 z-30 transition-colors">
       {/* Left: Mobile Toggle & Global Search */}
       <div className="flex items-center gap-2 sm:gap-4 flex-1 min-w-0 max-w-xl pr-2">
+        {/* Toggle Sidebar Button */}
         <button
-          onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="p-2 sm:p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer shrink-0"
-          title="Toggle Navigation"
+          onClick={() => setSidebarOpen((prev) => !prev)}
+          className={`p-2 sm:p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/90 transition-all duration-300 cursor-pointer active:scale-95 shrink-0 ${
+            sidebarOpen ? 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 ring-2 ring-indigo-500/20' : ''
+          }`}
+          title={sidebarOpen ? 'Collapse Sidebar' : 'Expand Sidebar'}
         >
-          <Menu size={20} />
+          {sidebarOpen ? (
+            <X size={20} className="text-indigo-600 dark:text-indigo-400 transition-transform duration-300 rotate-0" />
+          ) : (
+            <Menu size={20} className="text-slate-600 dark:text-slate-300 transition-transform duration-300 rotate-0" />
+          )}
         </button>
 
         <div className="relative flex-1 max-w-[200px] xs:max-w-[260px] sm:max-w-md">

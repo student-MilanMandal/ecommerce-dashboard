@@ -1,4 +1,10 @@
-import { Search, X, Filter, Grid, List } from 'lucide-react';
+import {
+  LuSearch as Search,
+  LuX as X,
+  LuFilter as Filter,
+  LuList as List,
+} from 'react-icons/lu';
+import { FiGrid as Grid } from 'react-icons/fi';
 
 export default function SearchFilterBar({
   searchQuery,

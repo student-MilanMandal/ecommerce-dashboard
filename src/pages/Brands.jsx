@@ -1,65 +1,19 @@
 import { useState } from 'react';
-import { Plus, Tag, Search, Pencil, Trash2, Globe, Sparkles, Building2 } from 'lucide-react';
+import {
+  LuPlus as Plus,
+  LuTag as Tag,
+  LuSearch as Search,
+  LuPencil as Pencil,
+  LuTrash2 as Trash2,
+  LuGlobe as Globe,
+  LuSparkles as Sparkles,
+  LuBuilding as Building2,
+} from 'react-icons/lu';
 import { useToast } from '../context/ToastContext';
 import { useProducts } from '../context/ProductContext';
 import ConfirmModal from '../components/modals/ConfirmModal';
+import { INITIAL_BRANDS } from '../services/data';
 
-const INITIAL_BRANDS = [
-  {
-    id: 'b1',
-    name: 'Apple',
-    logo: 'https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg',
-    category: 'electronics',
-    productsCount: 14,
-    website: 'https://apple.com',
-    description: 'Premium smartphones, MacBooks, iPad tablets, and audio gear.',
-  },
-  {
-    id: 'b2',
-    name: 'Nike',
-    logo: 'https://upload.wikimedia.org/wikipedia/commons/a/a6/Logo_NIKE.svg',
-    category: 'fashion',
-    productsCount: 22,
-    website: 'https://nike.com',
-    description: 'Athletic footwear, streetwear apparel, and sports accessories.',
-  },
-  {
-    id: 'b3',
-    name: 'Sony',
-    logo: 'https://upload.wikimedia.org/wikipedia/commons/c/ca/Sony_logo.svg',
-    category: 'electronics',
-    productsCount: 9,
-    website: 'https://sony.com',
-    description: 'High-fidelity headphones, Bravia displays, and PlayStation gear.',
-  },
-  {
-    id: 'b4',
-    name: 'IKEA',
-    logo: 'https://upload.wikimedia.org/wikipedia/commons/c/c5/Ikea_logo.svg',
-    category: 'home',
-    productsCount: 18,
-    website: 'https://ikea.com',
-    description: 'Scandinavian modular furniture and modern living decor.',
-  },
-  {
-    id: 'b5',
-    name: "L'Oréal",
-    logo: 'https://upload.wikimedia.org/wikipedia/commons/9/9d/L%27Or%C3%A9al_logo.svg',
-    category: 'beauty',
-    productsCount: 11,
-    website: 'https://loreal.com',
-    description: 'Cosmetics, advanced skincare, hair care, and wellness items.',
-  },
-  {
-    id: 'b6',
-    name: 'Samsung',
-    logo: 'https://upload.wikimedia.org/wikipedia/commons/2/24/Samsung_Logo.svg',
-    category: 'electronics',
-    productsCount: 16,
-    website: 'https://samsung.com',
-    description: 'Smartphones, OLED TVs, home appliances, and memory storage.',
-  },
-];
 
 const PRESET_LOGOS = [
   { name: 'Apple', url: 'https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg' },

@@ -1,6 +1,17 @@
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { X, User, Mail, Shield, Sparkles, Check, Image, Camera, Upload, RefreshCw } from 'lucide-react';
+import {
+  LuX as X,
+  LuUser as User,
+  LuMail as Mail,
+  LuShield as Shield,
+  LuSparkles as Sparkles,
+  LuCheck as Check,
+  LuImage as Image,
+  LuCamera as Camera,
+  LuUpload as Upload,
+  LuRefreshCw as RefreshCw,
+} from 'react-icons/lu';
 
 export default function ProfileModal({ isOpen, onClose, userProfile, onSave }) {
   const fileInputRef = useRef(null);

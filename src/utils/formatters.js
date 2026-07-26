@@ -31,30 +31,6 @@ export function formatDate(dateString) {
   }).format(date);
 }
 
-// Download array of objects as a CSV file
-export function exportToCSV(filename, rows, headers) {
-  if (!rows || !rows.length) return;
-
-  const headerRow = headers.join(',');
-  const dataRows = rows.map((row) =>
-    row
-      .map((field) => {
-        const stringified = String(field ?? '').replace(/"/g, '""');
-        return `"${stringified}"`;
-      })
-      .join(',')
-  );
-
-  const csvContent = 'data:text/csv;charset=utf-8,' + [headerRow, ...dataRows].join('\n');
-  const encodedUri = encodeURI(csvContent);
-
-  const link = document.createElement('a');
-  link.setAttribute('href', encodedUri);
-  link.setAttribute('download', `${filename}.csv`);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-}
 
 /**
  * Format timestamp or date string into relative human-readable time

@@ -1,6 +1,18 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
 import { loginSuccess, logoutUser, updateUserProfile } from '../redux/slices/authSlice';
+import {
+  getAccountData,
+  saveAccountData,
+  normalizeEmail,
+} from '../services/accountSync';
+import {
+  INITIAL_CATEGORIES,
+  INITIAL_PRODUCTS,
+  INITIAL_NOTIFICATIONS,
+  INITIAL_ACTIVITIES,
+} from '../services/data';
+
 
 const AuthContext = createContext();
 
@@ -20,9 +32,14 @@ function generateAvatarUrl(name) {
 export function AuthProvider({ children }) {
   const dispatch = useDispatch();
 
+  const [activeEmail, setActiveEmail] = useState(() => {
+    return localStorage.getItem('emart_active_email') || 'admin@emart.com';
+  });
+
   const [user, setUser] = useState(() => {
+    const token = localStorage.getItem('emart_auth_token');
     const savedUser = localStorage.getItem('emart_user');
-    if (savedUser) {
+    if (token && savedUser) {
       try {
         return JSON.parse(savedUser);
       } catch (e) {
@@ -37,67 +54,103 @@ export function AuthProvider({ children }) {
     return Boolean(token);
   });
 
-  const [adminPassword, setAdminPassword] = useState(() => {
-    return localStorage.getItem('emart_admin_password') || 'admin123';
+  const [activeAccount, setActiveAccount] = useState(() => {
+    const savedEmail = localStorage.getItem('emart_active_email') || 'admin@emart.com';
+    return getAccountData(savedEmail);
   });
 
+  // Sync active user to local storage & Redux
   useEffect(() => {
     if (isAuthenticated && user) {
       localStorage.setItem('emart_auth_token', 'active_session_token_99');
       localStorage.setItem('emart_user', JSON.stringify(user));
+      localStorage.setItem('emart_active_email', user.email);
     } else {
       localStorage.removeItem('emart_auth_token');
       localStorage.removeItem('emart_user');
     }
   }, [isAuthenticated, user]);
 
-  const changePassword = (currentPassword, newPassword) => {
-    const activePassword = localStorage.getItem('emart_admin_password') || adminPassword || 'admin123';
-    if (currentPassword !== activePassword) {
-      return { success: false, error: 'Current password does not match.' };
-    }
-    setAdminPassword(newPassword);
-    localStorage.setItem('emart_admin_password', newPassword);
-    return { success: true };
-  };
-
-  const resetPassword = () => {
-    setAdminPassword('admin123');
-    localStorage.setItem('emart_admin_password', 'admin123');
-  };
-
-  const login = (email, inputName, inputPassword) => {
+  const login = (emailInput, inputName, inputPassword) => {
     return new Promise((resolve, reject) => {
       setTimeout(() => {
-        const activePassword = localStorage.getItem('emart_admin_password') || adminPassword || 'admin123';
-        if (inputPassword && inputPassword !== activePassword) {
-          reject(new Error('Incorrect password! Please enter your correct admin password.'));
-          return;
+        const emailClean = normalizeEmail(emailInput);
+        let account = getAccountData(emailClean);
+
+        if (account) {
+          // Existing Account: Check password
+          const expectedPassword = account.password || 'admin123';
+          if (inputPassword !== expectedPassword) {
+            reject(new Error(`Incorrect password for ${emailClean}! Please enter your valid password.`));
+            return;
+          }
+
+          const finalName = inputName && inputName.trim()
+            ? inputName.trim()
+            : account.userProfile?.name || emailClean.split('@')[0].split(/[._-]/).map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
+
+          const currentAvatar = account.userProfile?.avatar;
+          const updatedAvatar = (!currentAvatar || currentAvatar.includes('ui-avatars.com'))
+            ? generateAvatarUrl(finalName)
+            : currentAvatar;
+
+          account.userProfile = {
+            ...account.userProfile,
+            name: finalName,
+            email: emailClean,
+            initials: formatInitials(finalName),
+            avatar: updatedAvatar,
+          };
+          saveAccountData(emailClean, account);
+        } else {
+          // New Account: Default initial password 'admin123'
+          if (inputPassword !== 'admin123') {
+            reject(new Error('Incorrect password! Initial default password for new email accounts is admin123.'));
+            return;
+          }
+
+          // Create new isolated account dataset
+          const finalName = inputName && inputName.trim()
+            ? inputName.trim()
+            : emailClean.split('@')[0].split(/[._-]/).map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
+
+          const initials = formatInitials(finalName);
+          const avatarUrl = generateAvatarUrl(finalName);
+
+          const newProfile = {
+            id: 'usr_' + Date.now(),
+            name: finalName,
+            email: emailClean,
+            role: 'Store Admin',
+            initials: initials,
+            status: 'Online',
+            avatar: avatarUrl,
+            bio: 'Managing product catalog, stock inventory, and store operations.',
+          };
+
+          const isDefaultAdmin = emailClean === 'admin@emart.com';
+          account = {
+            password: 'admin123',
+            userProfile: newProfile,
+            products: isDefaultAdmin ? INITIAL_PRODUCTS : [],
+            categories: INITIAL_CATEGORIES,
+            notifications: isDefaultAdmin ? INITIAL_NOTIFICATIONS : [],
+            activities: isDefaultAdmin ? INITIAL_ACTIVITIES : [],
+          };
+
+          saveAccountData(emailClean, account);
         }
 
-        const emailClean = email ? email.trim() : 'admin@emart.com';
-        const finalName = inputName && inputName.trim()
-          ? inputName.trim()
-          : emailClean.split('@')[0].split(/[._-]/).map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
-
-        const initials = formatInitials(finalName);
-        const avatarUrl = generateAvatarUrl(finalName);
-
-        const loggedUser = {
-          id: 'usr_' + Date.now(),
-          name: finalName,
-          email: emailClean,
-          role: 'Store Admin',
-          initials: initials,
-          status: 'Online',
-          avatar: avatarUrl,
-          bio: 'Managing product catalog, stock inventory, and store operations.',
-        };
-
-        setUser(loggedUser);
+        setActiveEmail(emailClean);
+        setActiveAccount(account);
+        setUser(account.userProfile);
         setIsAuthenticated(true);
-        dispatch(loginSuccess(loggedUser));
-        resolve({ success: true, user: loggedUser });
+        dispatch(loginSuccess(account.userProfile));
+
+        // Notify ProductContext of account switch
+        window.dispatchEvent(new CustomEvent('emart_account_switched', { detail: account }));
+
+        resolve({ success: true, user: account.userProfile });
       }, 100);
     });
   };
@@ -108,13 +161,63 @@ export function AuthProvider({ children }) {
     dispatch(logoutUser());
   };
 
+  const changePassword = (currentPassword, newPassword) => {
+    const currentAcc = getAccountData(activeEmail) || activeAccount;
+    const activePassword = currentAcc?.password || 'admin123';
+    if (currentPassword !== activePassword) {
+      return { success: false, error: 'Current password does not match.' };
+    }
+
+    const updated = {
+      ...currentAcc,
+      password: newPassword,
+    };
+    setActiveAccount(updated);
+    saveAccountData(activeEmail, updated);
+    return { success: true };
+  };
+
+  const resetPassword = (targetEmail) => {
+    const emailToReset = (targetEmail || activeEmail || 'admin@emart.com').toLowerCase().trim();
+    const account = getAccountData(emailToReset) || activeAccount;
+    if (account) {
+      const updated = {
+        ...account,
+        password: 'admin123',
+      };
+      saveAccountData(emailToReset, updated);
+      if (emailToReset === activeEmail) {
+        setActiveAccount(updated);
+      }
+    }
+  };
+
   const updateAuthUser = (updatedFields) => {
     setUser((prev) => {
-      const next = { ...prev, ...updatedFields };
-      if (!next.avatar && next.name) {
-        next.avatar = generateAvatarUrl(next.name);
+      const nextName = updatedFields.name || prev?.name || 'Milan Mandal';
+      const computedInitials = formatInitials(nextName);
+      let nextAvatar = updatedFields.avatar || prev?.avatar;
+      if (!nextAvatar || nextAvatar.includes('ui-avatars.com')) {
+        nextAvatar = generateAvatarUrl(nextName);
       }
+
+      const next = {
+        ...prev,
+        ...updatedFields,
+        name: nextName,
+        initials: computedInitials,
+        avatar: nextAvatar,
+      };
       dispatch(updateUserProfile(next));
+
+      const currentAcc = getAccountData(activeEmail) || activeAccount || {};
+      const updatedAcc = {
+        ...currentAcc,
+        userProfile: next,
+      };
+      setActiveAccount(updatedAcc);
+      saveAccountData(activeEmail, updatedAcc);
+
       return next;
     });
   };
@@ -123,8 +226,10 @@ export function AuthProvider({ children }) {
     <AuthContext.Provider
       value={{
         user,
+        activeEmail,
+        activeAccount,
         isAuthenticated,
-        adminPassword,
+        adminPassword: activeAccount?.password || 'admin123',
         changePassword,
         resetPassword,
         login,

@@ -175,10 +175,13 @@ ecommerce-dashboard/
 │   │   ├── AppRoutes.jsx             # All route definitions
 │   │   └── ProtectedRoute.jsx        # Auth guard wrapper
 │   ├── services/
-│   │   └── api.js                    # Axios instance + interceptors + API functions
+│   │   ├── accountSync.js            # Multi-account localStorage sync engine
+│   │   ├── api.js                    # Axios instance + interceptors + API functions
+│   │   └── data.js                   # Centralized mock dataset (products, orders, customers, etc.)
 │   ├── utils/
 │   │   ├── exportCSV.js              # CSV download helper
-│   │   └── formatters.js            # formatCurrency, formatTimeAgo, sortNotifications, exportToCSV
+│   │   └── formatters.js            # formatCurrency, formatTimeAgo, sortNotifications
+
 │   ├── App.jsx
 │   ├── index.css
 │   └── main.jsx                      # Redux Provider + Context tree mount

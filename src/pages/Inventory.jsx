@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import { Boxes, Plus, Minus, AlertTriangle, CheckCircle2, RefreshCw } from 'lucide-react';
+import {
+  LuBoxes as Boxes,
+  LuPlus as Plus,
+  LuMinus as Minus,
+  LuRefreshCw as RefreshCw,
+} from 'react-icons/lu';
+import { FiCheckCircle as CheckCircle2, FiAlertTriangle as AlertTriangle } from 'react-icons/fi';
 import { useProducts } from '../context/ProductContext';
 import StockBadge from '../components/common/StockBadge';
 import { useToast } from '../context/ToastContext';

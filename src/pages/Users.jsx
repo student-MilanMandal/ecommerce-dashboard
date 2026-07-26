@@ -1,14 +1,20 @@
 import { useState } from 'react';
-import { UserCheck, Shield, Mail, Key, Plus, Pencil, Trash2, X, Check } from 'lucide-react';
+import {
+  LuUserCheck as UserCheck,
+  LuShield as Shield,
+  LuMail as Mail,
+  LuKey as Key,
+  LuPlus as Plus,
+  LuPencil as Pencil,
+  LuTrash2 as Trash2,
+  LuX as X,
+  LuCheck as Check,
+} from 'react-icons/lu';
 import { useToast } from '../context/ToastContext';
 import { useProducts } from '../context/ProductContext';
 import ConfirmModal from '../components/modals/ConfirmModal';
+import { INITIAL_USERS } from '../services/data';
 
-const INITIAL_USERS = [
-  { id: 'u1', name: 'Milan Mandal', email: 'milan@ecommerce.admin', role: 'Super Admin', permissions: 'Full Access', status: 'Active' },
-  { id: 'u2', name: 'Anish Roy', email: 'anish@ecommerce.admin', role: 'Catalog Manager', permissions: 'Products & Categories', status: 'Active' },
-  { id: 'u3', name: 'Priya Verma', email: 'priya@ecommerce.admin', role: 'Support Agent', permissions: 'Orders & Customers', status: 'Active' },
-];
 
 export default function Users() {
   const [users, setUsers] = useState(INITIAL_USERS);
