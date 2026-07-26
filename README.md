@@ -1,6 +1,11 @@
 # 🛒 E-Mart — Enterprise E-Commerce Admin Dashboard
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-6366f1?style=for-the-badge&logo=vercel)](https://ecommerce-management-dashboard.vercel.app/)
+[![Status](https://img.shields.io/badge/Status-Production%20Ready-emerald?style=for-the-badge)](https://ecommerce-management-dashboard.vercel.app/)
+
 An enterprise-grade, highly responsive, and production-ready **E-Commerce Administration Platform** built with **React.js**, **React Router v7**, **Tailwind CSS**, **Axios**, **React Hook Form**, **Recharts**, **React Toastify**, **Redux Toolkit**, and **Context API**.
+
+🌐 **Live Demo URL:** [https://ecommerce-management-dashboard.vercel.app/](https://ecommerce-management-dashboard.vercel.app/)
 
 > **Author:** Milan Mandal | **Status:** ✅ Production Ready | **MERN Backend:** Plug-in Ready
 
@@ -8,6 +13,7 @@ An enterprise-grade, highly responsive, and production-ready **E-Commerce Admini
 
 ## 📋 Table of Contents
 
+- [Live Demo](#-live-demo)
 - [Demo Login](#demo-login)
 - [Tech Stack](#tech-stack)
 - [Module Completion](#module-completion)
@@ -19,6 +25,13 @@ An enterprise-grade, highly responsive, and production-ready **E-Commerce Admini
 - [State Management](#state-management)
 - [Custom Hooks](#custom-hooks)
 - [Code Quality](#code-quality)
+
+---
+
+## 🌐 Live Demo
+
+The application is deployed and live on Vercel:
+👉 **[https://ecommerce-management-dashboard.vercel.app/](https://ecommerce-management-dashboard.vercel.app/)**
 
 ---
 
