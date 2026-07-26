@@ -20,6 +20,7 @@ apiClient.interceptors.response.use(
 );
 
 export { INITIAL_CATEGORIES, INITIAL_PRODUCTS } from './data.js';
+export { useFetch } from '../hooks/useFetch';
 
 
 // Fetch products with Axios HTTP request

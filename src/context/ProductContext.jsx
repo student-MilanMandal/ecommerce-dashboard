@@ -7,6 +7,7 @@ import {
   INITIAL_CATEGORIES,
   INITIAL_PRODUCTS,
 } from '../services/api';
+import { useFetch } from '../hooks/useFetch';
 import {
   DEFAULT_USER_PROFILE,
   INITIAL_CUSTOMERS,

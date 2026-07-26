@@ -1,35 +1,29 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect } from 'react';
+import { useLocalStorage } from '../hooks/useLocalStorage';
 
 // Fail-safe context hook: HMR(Hot Reload) error o missing provider crash bondho kore
 const ThemeContext = createContext({});
 export const useTheme = () => useContext(ThemeContext) || {};
 
 export function ThemeProvider({ children }) {
-  const [darkMode, setDarkModeState] = useState(() => {
-    const savedTheme = localStorage.getItem('ecom_theme');
-    if (savedTheme) {
-      return savedTheme === 'dark';
-    }
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  });
+  const [themeMode, setThemeMode] = useLocalStorage('ecom_theme', 'dark');
+  const darkMode = themeMode === 'dark';
 
   useEffect(() => {
     const root = document.documentElement;
     if (darkMode) {
       root.classList.add('dark');
-      localStorage.setItem('ecom_theme', 'dark');
     } else {
       root.classList.remove('dark');
-      localStorage.setItem('ecom_theme', 'light');
     }
   }, [darkMode]);
 
   const toggleDarkMode = () => {
-    setDarkModeState((prev) => !prev);
+    setThemeMode(darkMode ? 'light' : 'dark');
   };
 
   const setDarkMode = (val) => {
-    setDarkModeState(Boolean(val));
+    setThemeMode(val ? 'dark' : 'light');
   };
 
   return (

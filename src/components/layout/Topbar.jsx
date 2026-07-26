@@ -25,6 +25,7 @@ import NotificationDrawer from '../common/NotificationDrawer';
 import ProfileModal from '../modals/ProfileModal';
 import { useToast } from '../../context/ToastContext';
 import { formatCurrency } from '../../utils/formatters';
+import { useDebounce } from '../../hooks/useDebounce';
 
 function HighlightText({ text, query }) {
   if (!text) return null;
@@ -94,7 +95,8 @@ export default function Topbar({ sidebarOpen, setSidebarOpen, globalSearch, setG
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const searchQuery = (globalSearch || '').trim().toLowerCase();
+  const debouncedSearch = useDebounce(globalSearch, 200);
+  const searchQuery = (debouncedSearch || '').trim().toLowerCase();
 
   const matchingProducts = searchQuery
     ? products.filter(

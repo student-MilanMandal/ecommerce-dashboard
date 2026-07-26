@@ -22,6 +22,7 @@ import { formatCurrency } from '../utils/formatters';
 import { exportToCSV } from '../utils/exportCSV';
 
 import { useLocation, useOutletContext } from 'react-router-dom';
+import { usePagination } from '../hooks/usePagination';
 
 export default function Products() {
   const location = useLocation();
@@ -58,10 +59,6 @@ export default function Products() {
   const [deleteTargetId, setDeleteTargetId] = useState(null);
   const [isBulkDeleteModalOpen, setIsBulkDeleteModalOpen] = useState(false);
 
-  // Pagination
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 8;
-
   // Filtered & Sorted products calculation
   const filteredProducts = useMemo(() => {
     const effectiveSearch = (searchQuery || globalSearch).toLowerCase();
@@ -91,14 +88,17 @@ export default function Products() {
         if (sortBy === 'name') return a.name.localeCompare(b.name);
         return (b.createdAt || 0) - (a.createdAt || 0) || String(b.id).localeCompare(String(a.id));
       });
-  }, [products, searchQuery, selectedCategory, stockFilter, sortBy]);
+  }, [products, searchQuery, selectedCategory, stockFilter, sortBy, globalSearch]);
 
-  // Paginated list
-  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage) || 1;
-  const paginatedProducts = useMemo(() => {
-    const start = (currentPage - 1) * itemsPerPage;
-    return filteredProducts.slice(start, start + itemsPerPage);
-  }, [filteredProducts, currentPage]);
+  // Paginated list using custom hook
+  const {
+    currentPage,
+    totalPages,
+    paginatedData: paginatedProducts,
+    nextPage,
+    prevPage,
+    goToPage,
+  } = usePagination(filteredProducts, 8);
 
   // Selection handlers
   const handleSelectAll = (e) => {
