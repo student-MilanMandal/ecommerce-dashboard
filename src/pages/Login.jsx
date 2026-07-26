@@ -159,7 +159,7 @@ export default function Login() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password (e.g. admin123)"
+                  placeholder="Enter your password"
                   className="w-full bg-slate-900/90 border border-slate-700/80 pl-10 pr-10 py-2.5 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all"
                 />
                 <button
@@ -171,13 +171,6 @@ export default function Login() {
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
-              {/* Default password hint for new accounts */}
-              <p className="text-[11px] text-slate-500 mt-1.5 flex items-center gap-1">
-                <KeyRound size={11} className="text-amber-400 shrink-0" />
-                New account? Default password is{' '}
-                <span className="text-amber-400 font-bold font-mono">admin123</span>.
-                Change it anytime from Settings.
-              </p>
             </div>
 
 
