@@ -21,10 +21,12 @@ import { useToast } from '../context/ToastContext';
 import { formatCurrency } from '../utils/formatters';
 import { exportToCSV } from '../utils/exportCSV';
 
-import { useLocation } from 'react-router-dom';
+import { useLocation, useOutletContext } from 'react-router-dom';
 
 export default function Products() {
   const location = useLocation();
+  const outletContext = useOutletContext();
+  const globalSearch = outletContext?.globalSearch || '';
 
   const {
     products,
@@ -62,11 +64,15 @@ export default function Products() {
 
   // Filtered & Sorted products calculation
   const filteredProducts = useMemo(() => {
+    const effectiveSearch = (searchQuery || globalSearch).toLowerCase();
+
     return products
       .filter((p) => {
         const matchSearch =
-          p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          (p.sku && p.sku.toLowerCase().includes(searchQuery.toLowerCase()));
+          !effectiveSearch ||
+          p.name.toLowerCase().includes(effectiveSearch) ||
+          (p.sku && p.sku.toLowerCase().includes(effectiveSearch)) ||
+          (p.category && p.category.toLowerCase().includes(effectiveSearch));
 
         const matchCategory =
           selectedCategory === 'all' || p.category === selectedCategory;

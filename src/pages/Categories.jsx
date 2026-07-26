@@ -12,7 +12,7 @@ import {
   LuIndianRupee as IndianRupee,
 } from 'react-icons/lu';
 import { FiGrid as Grid } from 'react-icons/fi';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useOutletContext } from 'react-router-dom';
 import { useProducts } from '../context/ProductContext';
 import CategoryModal, { CATEGORY_COLORS } from '../components/modals/CategoryModal';
 import ConfirmModal from '../components/modals/ConfirmModal';
@@ -21,6 +21,8 @@ import { useToast } from '../context/ToastContext';
 import { formatCurrency } from '../utils/formatters';
 
 export default function Categories() {
+  const outletContext = useOutletContext();
+  const globalSearch = outletContext?.globalSearch || '';
   const { categories, products, addCategory, updateCategory, deleteCategory } = useProducts();
   const { showSuccess, showError } = useToast();
   const navigate = useNavigate();
@@ -50,12 +52,16 @@ export default function Categories() {
 
   // Filter & Sort
   const filteredCategories = useMemo(() => {
+    const effectiveSearch = (searchQuery || globalSearch).toLowerCase();
+
     return categories
       .filter((cat) => {
         const stats = categoryStatsMap[cat.id] || { count: 0, totalValue: 0 };
         const matchesSearch =
-          cat.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          (cat.description && cat.description.toLowerCase().includes(searchQuery.toLowerCase()));
+          !effectiveSearch ||
+          cat.name.toLowerCase().includes(effectiveSearch) ||
+          cat.id.toLowerCase().includes(effectiveSearch) ||
+          (cat.description && cat.description.toLowerCase().includes(effectiveSearch));
 
         if (!matchesSearch) return false;
         if (activeFilter === 'populated') return stats.count > 0;

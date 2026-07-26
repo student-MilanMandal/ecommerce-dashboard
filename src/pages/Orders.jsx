@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import {
   LuShoppingBag as ShoppingBag,
   LuEye as Eye,
@@ -14,17 +15,22 @@ import { useToast } from '../context/ToastContext';
 import { useProducts } from '../context/ProductContext';
 
 export default function Orders() {
+  const outletContext = useOutletContext();
+  const globalSearch = outletContext?.globalSearch || '';
   const { orders, updateOrderStatus } = useProducts();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedOrder, setSelectedOrder] = useState(null);
   const { showSuccess } = useToast();
 
+  const effectiveSearch = (searchQuery || globalSearch).toLowerCase();
+
   const filteredOrders = orders.filter((order) => {
     const matchesSearch =
-      order.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      order.customer.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      order.email.toLowerCase().includes(searchQuery.toLowerCase());
+      !effectiveSearch ||
+      order.id.toLowerCase().includes(effectiveSearch) ||
+      order.customer.toLowerCase().includes(effectiveSearch) ||
+      order.email.toLowerCase().includes(effectiveSearch);
     const matchesStatus = statusFilter === 'all' || order.status.toLowerCase() === statusFilter.toLowerCase();
     return matchesSearch && matchesStatus;
   });

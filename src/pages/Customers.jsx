@@ -21,7 +21,12 @@ import { INITIAL_CUSTOMERS } from '../services/data';
 import { useProducts } from '../context/ProductContext';
 
 
+import { useOutletContext } from 'react-router-dom';
+
 export default function Customers() {
+  const outletContext = useOutletContext();
+  const globalSearch = outletContext?.globalSearch || '';
+
   const {
     customers,
     orders,
@@ -43,9 +48,12 @@ export default function Customers() {
 
   const [formData, setFormData] = useState({ name: '', email: '', phone: '', status: 'Active' });
 
+  const effectiveSearch = (searchQuery || globalSearch).toLowerCase();
+
   const filtered = (customers || []).filter((c) =>
-    c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    c.email.toLowerCase().includes(searchQuery.toLowerCase())
+    !effectiveSearch ||
+    c.name.toLowerCase().includes(effectiveSearch) ||
+    c.email.toLowerCase().includes(effectiveSearch)
   );
 
   const handleOpenAdd = () => {

@@ -12,6 +12,11 @@ import {
   LuLogOut as LogOut,
   LuChevronDown as ChevronDown,
   LuSparkles as Sparkles,
+  LuPackage as Package,
+  LuShoppingBag as ShoppingBag,
+  LuFolder as Folder,
+  LuUsers as UsersIcon,
+  LuArrowRight as ArrowRight,
 } from 'react-icons/lu';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
@@ -19,6 +24,34 @@ import { useProducts } from '../../context/ProductContext';
 import NotificationDrawer from '../common/NotificationDrawer';
 import ProfileModal from '../modals/ProfileModal';
 import { useToast } from '../../context/ToastContext';
+import { formatCurrency } from '../../utils/formatters';
+
+function HighlightText({ text, query }) {
+  if (!text) return null;
+  const str = String(text);
+  const q = (query || '').trim();
+  if (!q) return <span>{str}</span>;
+
+  const escapedQuery = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const parts = str.split(new RegExp(`(${escapedQuery})`, 'gi'));
+
+  return (
+    <span>
+      {parts.map((part, idx) =>
+        part.toLowerCase() === q.toLowerCase() ? (
+          <mark
+            key={idx}
+            className="bg-amber-300/60 dark:bg-amber-500/40 text-amber-950 dark:text-amber-200 font-extrabold px-0.5 rounded"
+          >
+            {part}
+          </mark>
+        ) : (
+          <span key={idx}>{part}</span>
+        )
+      )}
+    </span>
+  );
+}
 
 export default function Topbar({ sidebarOpen, setSidebarOpen, globalSearch, setGlobalSearch }) {
   const { darkMode, toggleDarkMode } = useTheme();
@@ -27,9 +60,13 @@ export default function Topbar({ sidebarOpen, setSidebarOpen, globalSearch, setG
   const navigate = useNavigate();
 
   const {
+    products = [],
+    categories = [],
+    orders = [],
+    customers = [],
     userProfile,
     updateProfile,
-    notifications,
+    notifications = [],
     markNotificationAsRead,
     markAllNotificationsAsRead,
     clearAllNotifications,
@@ -38,8 +75,10 @@ export default function Topbar({ sidebarOpen, setSidebarOpen, globalSearch, setG
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
 
   const profileRef = useRef(null);
+  const searchRef = useRef(null);
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   useEffect(() => {
@@ -47,10 +86,82 @@ export default function Topbar({ sidebarOpen, setSidebarOpen, globalSearch, setG
       if (profileRef.current && !profileRef.current.contains(event.target)) {
         setProfileDropdownOpen(false);
       }
+      if (searchRef.current && !searchRef.current.contains(event.target)) {
+        setIsSearchFocused(false);
+      }
     }
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  const searchQuery = (globalSearch || '').trim().toLowerCase();
+
+  const matchingProducts = searchQuery
+    ? products.filter(
+        (p) =>
+          p.name?.toLowerCase().includes(searchQuery) ||
+          p.category?.toLowerCase().includes(searchQuery) ||
+          p.sku?.toLowerCase().includes(searchQuery)
+      ).slice(0, 4)
+    : [];
+
+  const matchingOrders = searchQuery
+    ? orders.filter(
+        (o) =>
+          String(o.id || o.orderId || '').toLowerCase().includes(searchQuery) ||
+          o.customer?.toLowerCase().includes(searchQuery) ||
+          o.email?.toLowerCase().includes(searchQuery)
+      ).slice(0, 3)
+    : [];
+
+  const matchingCategories = searchQuery
+    ? categories.filter(
+        (c) =>
+          c.name?.toLowerCase().includes(searchQuery) ||
+          c.id?.toLowerCase().includes(searchQuery)
+      ).slice(0, 3)
+    : [];
+
+  const matchingCustomers = searchQuery
+    ? customers.filter(
+        (cust) =>
+          cust.name?.toLowerCase().includes(searchQuery) ||
+          cust.email?.toLowerCase().includes(searchQuery)
+      ).slice(0, 3)
+    : [];
+
+  const totalMatches =
+    matchingProducts.length +
+    matchingOrders.length +
+    matchingCategories.length +
+    matchingCustomers.length;
+
+  const showSearchDropdown = isSearchFocused && searchQuery.length > 0;
+
+  const handleResultClick = (path, searchVal) => {
+    setIsSearchFocused(false);
+    if (searchVal !== undefined && setGlobalSearch) {
+      setGlobalSearch(searchVal);
+    }
+    navigate(path);
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      setIsSearchFocused(false);
+      if (matchingProducts.length > 0) {
+        navigate('/products');
+      } else if (matchingOrders.length > 0) {
+        navigate('/orders');
+      } else if (matchingCategories.length > 0) {
+        navigate('/categories');
+      } else if (matchingCustomers.length > 0) {
+        navigate('/customers');
+      } else {
+        navigate('/products');
+      }
+    }
+  };
 
   const activeName = authUser?.name || userProfile?.name || 'Milan Mandal';
   const activeEmail = authUser?.email || userProfile?.email || localStorage.getItem('emart_active_email') || 'milan@emart.com';
@@ -101,15 +212,157 @@ export default function Topbar({ sidebarOpen, setSidebarOpen, globalSearch, setG
           )}
         </button>
 
-        <div className="relative flex-1 max-w-[200px] xs:max-w-[260px] sm:max-w-md">
-          <Search size={16} className="absolute left-3 top-3 text-slate-400 shrink-0" />
+        {/* Global Search Input with Popover */}
+        <div ref={searchRef} className="relative flex-1 max-w-[200px] xs:max-w-[260px] sm:max-w-md">
+          <Search size={16} className="absolute left-3 top-3 text-slate-400 shrink-0 pointer-events-none" />
           <input
             type="text"
-            placeholder="Search products..."
+            placeholder="Search products, orders, categories..."
             value={globalSearch || ''}
-            onChange={(e) => setGlobalSearch && setGlobalSearch(e.target.value)}
-            className="w-full bg-slate-100 dark:bg-slate-800/90 pl-8 sm:pl-9 pr-3 py-2 text-xs sm:text-sm font-medium text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 border border-slate-200 dark:border-slate-700/80 rounded-2xl transition-all truncate"
+            onFocus={() => setIsSearchFocused(true)}
+            onKeyDown={handleKeyDown}
+            onChange={(e) => {
+              setGlobalSearch && setGlobalSearch(e.target.value);
+              setIsSearchFocused(true);
+            }}
+            className="w-full bg-slate-100 dark:bg-slate-800/90 pl-8 sm:pl-9 pr-8 py-2 text-xs sm:text-sm font-medium text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 border border-slate-200 dark:border-slate-700/80 rounded-2xl transition-all truncate"
           />
+          {globalSearch && (
+            <button
+              onClick={() => {
+                setGlobalSearch('');
+                setIsSearchFocused(false);
+              }}
+              className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 rounded-full"
+              title="Clear Search"
+            >
+              <X size={14} />
+            </button>
+          )}
+
+          {/* Live Search Results Dropdown Popover */}
+          {showSearchDropdown && (
+            <div className="absolute left-0 right-0 top-full mt-2 bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150 max-h-[80vh] overflow-y-auto">
+              <div className="p-3 bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  Search Results ({totalMatches})
+                </span>
+                <span className="text-[11px] text-slate-400">Esc / Enter</span>
+              </div>
+
+              {totalMatches === 0 ? (
+                <div className="p-6 text-center text-slate-500 dark:text-slate-400 text-sm">
+                  No matching products, orders, or categories found for &quot;<span className="font-semibold text-slate-700 dark:text-slate-200">{globalSearch}</span>&quot;
+                </div>
+              ) : (
+                <div className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                  {/* Products Section */}
+                  {matchingProducts.length > 0 && (
+                    <div className="p-2">
+                      <div className="px-2 py-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <Package size={13} /> Products ({matchingProducts.length})
+                      </div>
+                      {matchingProducts.map((product) => (
+                        <div
+                          key={product.id}
+                          onClick={() => handleResultClick('/products', product.name)}
+                          className="flex items-center gap-3 p-2 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl cursor-pointer transition-colors group"
+                        >
+                          <img
+                            src={product.image || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=100'}
+                            alt={product.name}
+                            className="w-9 h-9 object-cover rounded-lg border border-slate-200 dark:border-slate-700 shrink-0"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 truncate">
+                              <HighlightText text={product.name} query={searchQuery} />
+                            </p>
+                            <p className="text-[11px] text-slate-400 dark:text-slate-400">
+                              {formatCurrency(product.price)} • <HighlightText text={product.category} query={searchQuery} />
+                            </p>
+                          </div>
+                          <ArrowRight size={14} className="text-slate-400 group-hover:text-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Orders Section */}
+                  {matchingOrders.length > 0 && (
+                    <div className="p-2">
+                      <div className="px-2 py-1 text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <ShoppingBag size={13} /> Orders ({matchingOrders.length})
+                      </div>
+                      {matchingOrders.map((order) => (
+                        <div
+                          key={order.id}
+                          onClick={() => handleResultClick('/orders', order.id || order.orderId)}
+                          className="flex items-center justify-between p-2 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl cursor-pointer transition-colors group"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 group-hover:text-amber-600 dark:group-hover:text-amber-400 truncate">
+                              <HighlightText text={`#${order.id || order.orderId} - ${order.customer || 'Customer'}`} query={searchQuery} />
+                            </p>
+                            <p className="text-[11px] text-slate-400">
+                              {formatCurrency(order.total)} • Status: {order.status}
+                            </p>
+                          </div>
+                          <ArrowRight size={14} className="text-slate-400 group-hover:text-amber-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Categories Section */}
+                  {matchingCategories.length > 0 && (
+                    <div className="p-2">
+                      <div className="px-2 py-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <Folder size={13} /> Categories ({matchingCategories.length})
+                      </div>
+                      {matchingCategories.map((cat) => (
+                        <div
+                          key={cat.id}
+                          onClick={() => handleResultClick('/categories', cat.name)}
+                          className="flex items-center justify-between p-2 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl cursor-pointer transition-colors group"
+                        >
+                          <span className="text-xs font-semibold text-slate-800 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
+                            <HighlightText text={cat.name} query={searchQuery} />
+                          </span>
+                          <ArrowRight size={14} className="text-slate-400 group-hover:text-emerald-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Customers Section */}
+                  {matchingCustomers.length > 0 && (
+                    <div className="p-2">
+                      <div className="px-2 py-1 text-[11px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <UsersIcon size={13} /> Customers ({matchingCustomers.length})
+                      </div>
+                      {matchingCustomers.map((cust) => (
+                        <div
+                          key={cust.id || cust.email}
+                          onClick={() => handleResultClick('/customers', cust.name)}
+                          className="flex items-center justify-between p-2 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl cursor-pointer transition-colors group"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 group-hover:text-purple-600 dark:group-hover:text-purple-400 truncate">
+                              <HighlightText text={cust.name} query={searchQuery} />
+                            </p>
+                            <p className="text-[11px] text-slate-400 truncate">
+                              <HighlightText text={cust.email} query={searchQuery} />
+                            </p>
+                          </div>
+                          <ArrowRight size={14} className="text-slate-400 group-hover:text-purple-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
