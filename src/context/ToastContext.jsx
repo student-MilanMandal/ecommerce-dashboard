@@ -2,7 +2,9 @@ import { createContext, useContext } from 'react';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
-const ToastContext = createContext();
+// Fail-safe context hook: HMR(Hot Reload) error o missing provider crash bondho kore
+const ToastContext = createContext({});
+export const useToast = () => useContext(ToastContext) || {};
 
 export function ToastProvider({ children }) {
   const showSuccess = (msg) => toast.success(msg);
@@ -27,12 +29,4 @@ export function ToastProvider({ children }) {
       />
     </ToastContext.Provider>
   );
-}
-
-export function useToast() {
-  const context = useContext(ToastContext);
-  if (!context) {
-    throw new Error('useToast must be used within a ToastProvider');
-  }
-  return context;
 }

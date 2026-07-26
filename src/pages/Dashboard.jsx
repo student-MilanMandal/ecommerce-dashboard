@@ -1,8 +1,5 @@
-import { useState, useEffect } from 'react';
 import { FaRupeeSign, FaShoppingCart, FaBoxOpen, FaUsers, FaExclamationTriangle } from 'react-icons/fa';
 import {
-  LuPackage as Package,
-  LuTags as Tags,
   LuPlus as Plus,
   LuArrowRight as ArrowRight,
   LuShieldCheck as ShieldCheck,
@@ -13,7 +10,6 @@ import {
 import {
   FiPlusCircle as PlusCircle,
   FiMinusCircle as MinusCircle,
-  FiAlertTriangle as AlertTriangle,
 } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import { useProducts } from '../context/ProductContext';
@@ -22,33 +18,6 @@ import StatCard from '../components/common/StatCard';
 import StockBadge from '../components/common/StockBadge';
 import { formatTimeAgo } from '../utils/formatters';
 
-const CATEGORY_COLOR_MAP = {
-  electronics: {
-    gradient: 'from-blue-500 to-indigo-600',
-    badge: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-  },
-  clothing: {
-    gradient: 'from-pink-500 to-rose-600',
-    badge: 'bg-pink-500/10 text-pink-400 border-pink-500/20',
-  },
-  books: {
-    gradient: 'from-amber-500 to-orange-600',
-    badge: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-  },
-  home: {
-    gradient: 'from-emerald-500 to-teal-600',
-    badge: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-  },
-  beauty: {
-    gradient: 'from-purple-500 to-indigo-600',
-    badge: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
-  },
-  default: {
-    gradient: 'from-indigo-500 to-purple-600',
-    badge: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20',
-  },
-};
-
 export default function Dashboard() {
   const { user: currentUser } = useAuth();
   const { products, categories, updateStock, activities, userProfile, orders } = useProducts();
@@ -56,35 +25,15 @@ export default function Dashboard() {
 
   // Metrics Calculation
   const totalProducts = products.length;
-  const totalCategories = categories.length;
   const totalOrders = orders ? orders.length : 7;
   const totalRevenue = orders
     ? orders.filter((o) => o.paymentStatus === 'Paid' || o.status === 'Delivered').reduce((sum, o) => sum + (o.total || 0), 0)
     : 61994;
   const totalCustomers = orders ? new Set(orders.map((o) => o.email)).size : 5;
 
-  const totalInventoryValue = products.reduce(
-    (sum, p) => sum + (p.price || 0) * (p.stock || 0),
-    0
-  );
-
   const lowStockProducts = products.filter((p) => p.stock > 0 && p.stock <= 5);
   const outOfStockProducts = products.filter((p) => p.stock === 0);
   const totalLowStockAlerts = lowStockProducts.length + outOfStockProducts.length;
-
-  // Category Distribution calculation
-  const categoryStats = categories.map((cat) => {
-    const count = products.filter((p) => p.category === cat.id).length;
-    const percentage = totalProducts > 0 ? Math.round((count / totalProducts) * 100) : 0;
-    const colors = CATEGORY_COLOR_MAP[cat.id] || CATEGORY_COLOR_MAP.default;
-
-    return {
-      ...cat,
-      count,
-      percentage,
-      colors,
-    };
-  });
 
   const activeName = currentUser?.name || userProfile?.name || 'Milan Mandal';
 

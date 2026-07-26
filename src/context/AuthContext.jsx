@@ -14,7 +14,9 @@ import {
 } from '../services/data';
 
 
-const AuthContext = createContext();
+// Fail-safe context hook: HMR(Hot Reload) error o missing provider crash bondho kore
+const AuthContext = createContext({});
+export const useAuth = () => useContext(AuthContext) || {};
 
 function formatInitials(name) {
   if (!name) return 'SA';
@@ -241,12 +243,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
 }

@@ -21,7 +21,9 @@ import {
   INITIAL_ACTIVITIES,
 } from '../services/accountSync';
 
-const ProductContext = createContext();
+// Fail-safe context hook: HMR(Hot Reload) error o missing provider crash bondho kore
+const ProductContext = createContext({});
+export const useProducts = () => useContext(ProductContext) || {};
 
 function sortByNewest(items) {
   return [...items].sort((a, b) => getItemTimestamp(b) - getItemTimestamp(a));
@@ -496,12 +498,4 @@ export function ProductProvider({ children }) {
       {children}
     </ProductContext.Provider>
   );
-}
-
-export function useProducts() {
-  const context = useContext(ProductContext);
-  if (!context) {
-    throw new Error('useProducts must be used within a ProductProvider');
-  }
-  return context;
 }

@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
-const ThemeContext = createContext();
+// Fail-safe context hook: HMR(Hot Reload) error o missing provider crash bondho kore
+const ThemeContext = createContext({});
+export const useTheme = () => useContext(ThemeContext) || {};
 
 export function ThemeProvider({ children }) {
   const [darkMode, setDarkModeState] = useState(() => {
@@ -35,12 +37,4 @@ export function ThemeProvider({ children }) {
       {children}
     </ThemeContext.Provider>
   );
-}
-
-export function useTheme() {
-  const context = useContext(ThemeContext);
-  if (!context) {
-    throw new Error('useTheme must be used within a ThemeProvider');
-  }
-  return context;
 }
