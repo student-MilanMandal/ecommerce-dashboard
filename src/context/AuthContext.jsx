@@ -81,7 +81,7 @@ export function AuthProvider({ children }) {
           // Existing Account: Check password
           const expectedPassword = account.password || 'admin123';
           if (inputPassword !== expectedPassword) {
-            reject(new Error(`Incorrect password for ${emailClean}! Please enter your valid password.`));
+            reject(new Error(`Incorrect password for ${emailClean}! Please enter your valid account password.`));
             return;
           }
 
@@ -103,13 +103,9 @@ export function AuthProvider({ children }) {
           };
           saveAccountData(emailClean, account);
         } else {
-          // New Account: Default initial password 'admin123'
-          if (inputPassword !== 'admin123') {
-            reject(new Error('Incorrect password! Initial default password for new email accounts is admin123.'));
-            return;
-          }
+          // New Account: Create new account with provided password (or default to admin123)
+          const chosenPassword = inputPassword || 'admin123';
 
-          // Create new isolated account dataset
           const finalName = inputName && inputName.trim()
             ? inputName.trim()
             : emailClean.split('@')[0].split(/[._-]/).map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
@@ -128,14 +124,13 @@ export function AuthProvider({ children }) {
             bio: 'Managing product catalog, stock inventory, and store operations.',
           };
 
-          const isDefaultAdmin = emailClean === 'admin@emart.com';
           account = {
-            password: 'admin123',
+            password: chosenPassword,
             userProfile: newProfile,
-            products: isDefaultAdmin ? INITIAL_PRODUCTS : [],
+            products: INITIAL_PRODUCTS,
             categories: INITIAL_CATEGORIES,
-            notifications: isDefaultAdmin ? INITIAL_NOTIFICATIONS : [],
-            activities: isDefaultAdmin ? INITIAL_ACTIVITIES : [],
+            notifications: INITIAL_NOTIFICATIONS,
+            activities: INITIAL_ACTIVITIES,
           };
 
           saveAccountData(emailClean, account);

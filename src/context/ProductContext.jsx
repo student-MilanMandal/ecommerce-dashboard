@@ -47,28 +47,25 @@ export function ProductProvider({ children }) {
 
   const [products, setProducts] = useState(() => {
     const acc = getActiveAcc();
-    if (acc && Array.isArray(acc.products)) return ensureUniqueProductIds(acc.products);
-    const email = getActiveEmail();
-    return email === 'admin@emart.com' ? ensureUniqueProductIds(INITIAL_PRODUCTS) : [];
+    if (acc && Array.isArray(acc.products) && acc.products.length > 0) return ensureUniqueProductIds(acc.products);
+    return ensureUniqueProductIds(INITIAL_PRODUCTS);
   });
 
   const [categories, setCategories] = useState(() => {
     const acc = getActiveAcc();
-    return acc?.categories || INITIAL_CATEGORIES;
+    return acc?.categories && acc.categories.length > 0 ? acc.categories : INITIAL_CATEGORIES;
   });
 
   const [notifications, setNotifications] = useState(() => {
     const acc = getActiveAcc();
-    if (acc && Array.isArray(acc.notifications)) return sortNotifications(acc.notifications);
-    const email = getActiveEmail();
-    return email === 'admin@emart.com' ? sortNotifications(INITIAL_NOTIFICATIONS) : [];
+    if (acc && Array.isArray(acc.notifications) && acc.notifications.length > 0) return sortNotifications(acc.notifications);
+    return sortNotifications(INITIAL_NOTIFICATIONS);
   });
 
   const [activities, setActivities] = useState(() => {
     const acc = getActiveAcc();
-    if (acc && Array.isArray(acc.activities)) return sortByNewest(acc.activities);
-    const email = getActiveEmail();
-    return email === 'admin@emart.com' ? sortByNewest(INITIAL_ACTIVITIES) : [];
+    if (acc && Array.isArray(acc.activities) && acc.activities.length > 0) return sortByNewest(acc.activities);
+    return sortByNewest(INITIAL_ACTIVITIES);
   });
 
   const [userProfile, setUserProfile] = useState(() => {
@@ -120,10 +117,10 @@ export function ProductProvider({ children }) {
       isInitialMount.current = true;
       const acc = e.detail || getAccountData(email);
       if (acc) {
-        setProducts(ensureUniqueProductIds(acc.products || (email === 'admin@emart.com' ? INITIAL_PRODUCTS : [])));
-        setCategories(acc.categories || INITIAL_CATEGORIES);
-        setNotifications(sortNotifications(acc.notifications || (email === 'admin@emart.com' ? INITIAL_NOTIFICATIONS : [])));
-        setActivities(sortByNewest(acc.activities || (email === 'admin@emart.com' ? INITIAL_ACTIVITIES : [])));
+        setProducts(ensureUniqueProductIds(acc.products && acc.products.length > 0 ? acc.products : INITIAL_PRODUCTS));
+        setCategories(acc.categories && acc.categories.length > 0 ? acc.categories : INITIAL_CATEGORIES);
+        setNotifications(sortNotifications(acc.notifications && acc.notifications.length > 0 ? acc.notifications : INITIAL_NOTIFICATIONS));
+        setActivities(sortByNewest(acc.activities && acc.activities.length > 0 ? acc.activities : INITIAL_ACTIVITIES));
         setUserProfile(acc.userProfile || DEFAULT_USER_PROFILE);
       }
     };
