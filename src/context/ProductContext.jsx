@@ -103,7 +103,7 @@ export function ProductProvider({ children }) {
     const existingAcc = getAccountData(email) || {};
     saveAccountData(email, {
       ...existingAcc,
-      password: existingAcc.password || 'admin123',
+      password: existingAcc.password || '',
       userProfile,
       products,
       categories,

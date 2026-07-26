@@ -73,76 +73,89 @@ export function AuthProvider({ children }) {
     }
   }, [isAuthenticated, user]);
 
+  const registerUser = ({ name, email, password }) => {
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        const emailClean = normalizeEmail(email);
+        const existingAccount = getAccountData(emailClean);
+
+        if (existingAccount && existingAccount.isRegistered) {
+          reject(new Error(`An account with email ${emailClean} already exists. Please sign in instead.`));
+          return;
+        }
+
+        const finalName = name && name.trim()
+          ? name.trim()
+          : emailClean.split('@')[0].split(/[._-]/).map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
+
+        const initials = formatInitials(finalName);
+        const avatarUrl = generateAvatarUrl(finalName);
+
+        const newProfile = {
+          id: 'usr_' + Date.now(),
+          name: finalName,
+          email: emailClean,
+          role: 'Store Admin',
+          initials: initials,
+          status: 'Online',
+          avatar: avatarUrl,
+          bio: 'Managing product catalog, stock inventory, and store operations.',
+        };
+
+        const newAccount = {
+          password: password,
+          isRegistered: true,
+          userProfile: newProfile,
+          products: existingAccount?.products || INITIAL_PRODUCTS,
+          categories: existingAccount?.categories || INITIAL_CATEGORIES,
+          notifications: existingAccount?.notifications || INITIAL_NOTIFICATIONS,
+          activities: existingAccount?.activities || INITIAL_ACTIVITIES,
+        };
+
+        saveAccountData(emailClean, newAccount);
+        resolve({ success: true, email: emailClean, user: newProfile });
+      }, 100);
+    });
+  };
+
   const login = (emailInput, inputName, inputPassword) => {
     return new Promise((resolve, reject) => {
       setTimeout(() => {
         const emailClean = normalizeEmail(emailInput);
         let account = getAccountData(emailClean);
 
-        if (account) {
-          // Existing Account: verify saved password
-          const expectedPassword = account.password || 'admin123';
-          if (inputPassword !== expectedPassword) {
-            reject(new Error(`Incorrect password! Please enter your valid password for ${emailClean}.`));
-            return;
-          }
-
-          const finalName = inputName && inputName.trim()
-            ? inputName.trim()
-            : account.userProfile?.name || emailClean.split('@')[0].split(/[._-]/).map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
-
-          const currentAvatar = account.userProfile?.avatar;
-          const updatedAvatar = (!currentAvatar || currentAvatar.includes('ui-avatars.com'))
-            ? generateAvatarUrl(finalName)
-            : currentAvatar;
-
-          account.userProfile = {
-            ...account.userProfile,
-            name: finalName,
-            email: emailClean,
-            initials: formatInitials(finalName),
-            avatar: updatedAvatar,
-          };
-          saveAccountData(emailClean, account);
-        } else {
-          // New Account: first-time login requires default password 'admin123'
-          // After login, go to Settings → Change Password to set your own password.
-          if (inputPassword !== 'admin123') {
-            reject(new Error(
-              'New account detected! Default password is "admin123". Login first, then go to Settings → Change Password to set your own password.'
-            ));
-            return;
-          }
-
-          const finalName = inputName && inputName.trim()
-            ? inputName.trim()
-            : emailClean.split('@')[0].split(/[._-]/).map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
-
-          const initials = formatInitials(finalName);
-          const avatarUrl = generateAvatarUrl(finalName);
-
-          const newProfile = {
-            id: 'usr_' + Date.now(),
-            name: finalName,
-            email: emailClean,
-            role: 'Store Admin',
-            initials: initials,
-            status: 'Online',
-            avatar: avatarUrl,
-            bio: 'Managing product catalog, stock inventory, and store operations.',
-          };
-
-          account = {
-            password: 'admin123',          // Default password for first login
-            userProfile: newProfile,
-            products: INITIAL_PRODUCTS,
-            categories: INITIAL_CATEGORIES,
-            notifications: INITIAL_NOTIFICATIONS,
-            activities: INITIAL_ACTIVITIES,
-          };
-
-          saveAccountData(emailClean, account);
+        if (!account || !account.isRegistered) {
+          reject(
+            new Error(
+              `No registered account found for ${emailClean}. You MUST register an account first before logging in! Click "Register Now" below.`
+            )
+          );
+          return;
         }
+
+        // Verify password set during registration
+        if (inputPassword !== account.password) {
+          reject(new Error('Incorrect password! Please enter the exact password you set during registration.'));
+          return;
+        }
+
+        const finalName = inputName && inputName.trim()
+          ? inputName.trim()
+          : account.userProfile?.name || emailClean.split('@')[0].split(/[._-]/).map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
+
+        const currentAvatar = account.userProfile?.avatar;
+        const updatedAvatar = (!currentAvatar || currentAvatar.includes('ui-avatars.com'))
+          ? generateAvatarUrl(finalName)
+          : currentAvatar;
+
+        account.userProfile = {
+          ...account.userProfile,
+          name: finalName,
+          email: emailClean,
+          initials: formatInitials(finalName),
+          avatar: updatedAvatar,
+        };
+        saveAccountData(emailClean, account);
 
         setActiveEmail(emailClean);
         setActiveAccount(account);
@@ -166,7 +179,7 @@ export function AuthProvider({ children }) {
 
   const changePassword = (currentPassword, newPassword) => {
     const currentAcc = getAccountData(activeEmail) || activeAccount;
-    const activePassword = currentAcc?.password || 'admin123';
+    const activePassword = currentAcc?.password || '';
     if (currentPassword !== activePassword) {
       return { success: false, error: 'Current password does not match.' };
     }
@@ -180,19 +193,33 @@ export function AuthProvider({ children }) {
     return { success: true };
   };
 
-  const resetPassword = (targetEmail) => {
-    const emailToReset = (targetEmail || activeEmail || 'admin@emart.com').toLowerCase().trim();
-    const account = getAccountData(emailToReset) || activeAccount;
-    if (account) {
-      const updated = {
-        ...account,
-        password: 'admin123',
+  const resetPassword = (targetEmail, newPassword) => {
+    const emailToReset = normalizeEmail(targetEmail || activeEmail);
+    const account = getAccountData(emailToReset);
+
+    if (!account || !account.isRegistered) {
+      return {
+        success: false,
+        error: `No registered account found for ${emailToReset}. Please register an account first.`,
       };
-      saveAccountData(emailToReset, updated);
-      if (emailToReset === activeEmail) {
-        setActiveAccount(updated);
-      }
     }
+
+    if (!newPassword || newPassword.length < 6) {
+      return {
+        success: false,
+        error: 'New password must be at least 6 characters long.',
+      };
+    }
+
+    const updated = {
+      ...account,
+      password: newPassword,
+    };
+    saveAccountData(emailToReset, updated);
+    if (emailToReset === activeEmail) {
+      setActiveAccount(updated);
+    }
+    return { success: true };
   };
 
   const updateAuthUser = (updatedFields) => {
@@ -232,9 +259,10 @@ export function AuthProvider({ children }) {
         activeEmail,
         activeAccount,
         isAuthenticated,
-        adminPassword: activeAccount?.password || 'admin123',
+        adminPassword: activeAccount?.password || '',
         changePassword,
         resetPassword,
+        registerUser,
         login,
         logout,
         updateAuthUser,
