@@ -20,16 +20,16 @@ import { formatTimeAgo } from '../utils/formatters';
 
 export default function Dashboard() {
   const { user: currentUser } = useAuth();
-  const { products, categories, updateStock, activities, userProfile, orders } = useProducts();
+  const { products, categories, updateStock, activities, userProfile, orders, customers } = useProducts();
   const navigate = useNavigate();
 
   // Metrics Calculation
   const totalProducts = products.length;
-  const totalOrders = orders ? orders.length : 7;
+  const totalOrders = orders ? orders.length : 0;
   const totalRevenue = orders
     ? orders.filter((o) => o.paymentStatus === 'Paid' || o.status === 'Delivered').reduce((sum, o) => sum + (o.total || 0), 0)
     : 61994;
-  const totalCustomers = orders ? new Set(orders.map((o) => o.email)).size : 5;
+  const totalCustomers = customers ? customers.length : (orders ? new Set(orders.map((o) => o.email)).size : 0);
 
   const lowStockProducts = products.filter((p) => p.stock > 0 && p.stock <= 5);
   const outOfStockProducts = products.filter((p) => p.stock === 0);

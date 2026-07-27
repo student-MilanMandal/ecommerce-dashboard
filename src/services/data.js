@@ -200,6 +200,7 @@ export const INITIAL_CUSTOMERS = [
   { id: 'c2', name: 'Priya Patel', email: 'priya.patel@example.com', phone: '+91 98123 45678', totalOrders: 8, totalSpent: 26900, joined: 'Feb 2025', status: 'Active' },
   { id: 'c3', name: 'Amit Kumar', email: 'amit.k@example.com', phone: '+91 97654 32109', totalOrders: 5, totalSpent: 19400, joined: 'Mar 2025', status: 'Active' },
   { id: 'c4', name: 'Sneha Roy', email: 'sneha.roy@example.com', phone: '+91 96543 21098', totalOrders: 2, totalSpent: 4998, joined: 'May 2025', status: 'Inactive' },
+  { id: 'c5', name: 'Anish Roy', email: 'anish@gmail.com', phone: '+91 98300 12345', totalOrders: 2, totalSpent: 12500, joined: 'Jun 2025', status: 'Active' },
 ];
 
 export const INITIAL_ORDERS = [

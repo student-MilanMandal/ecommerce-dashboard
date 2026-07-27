@@ -10,7 +10,7 @@ import { useProducts } from '../context/ProductContext';
 import { exportToCSV } from '../utils/exportCSV';
 
 export default function Reports() {
-  const { products, categories, orders } = useProducts();
+  const { products, categories, orders, customers } = useProducts();
   const { showSuccess } = useToast();
   const [activePrintReport, setActivePrintReport] = useState('sales');
 
@@ -49,13 +49,16 @@ export default function Reports() {
 
   const handleExportCustomerCSV = () => {
     const headers = ['Customer Name', 'Email', 'Phone', 'Total Orders', 'Total Spent', 'Joined Date', 'Status'];
-    const mockCustomers = [
-      { 'Customer Name': 'Rahul Sharma', Email: 'rahul.sharma@example.com', Phone: '+91 98765 43210', 'Total Orders': 14, 'Total Spent': '₹48,500', 'Joined Date': 'Jan 2025', Status: 'Active' },
-      { 'Customer Name': 'Priya Patel', Email: 'priya.patel@example.com', Phone: '+91 98123 45678', 'Total Orders': 8, 'Total Spent': '₹26,900', 'Joined Date': 'Feb 2025', Status: 'Active' },
-      { 'Customer Name': 'Amit Kumar', Email: 'amit.k@example.com', Phone: '+91 97654 32109', 'Total Orders': 5, 'Total Spent': '₹19,400', 'Joined Date': 'Mar 2025', Status: 'Active' },
-      { 'Customer Name': 'Sneha Roy', Email: 'sneha.roy@example.com', Phone: '+91 96543 21098', 'Total Orders': 2, 'Total Spent': '₹4,998', 'Joined Date': 'May 2025', Status: 'Inactive' },
-    ];
-    exportToCSV('Customer_Growth_Report_2026.csv', headers, mockCustomers);
+    const rows = (customers || []).map((c) => ({
+      'Customer Name': c.name,
+      Email: c.email,
+      Phone: c.phone || 'N/A',
+      'Total Orders': c.totalOrders || 0,
+      'Total Spent': `₹${c.totalSpent || 0}`,
+      'Joined Date': c.joined || 'N/A',
+      Status: c.status || 'Active',
+    }));
+    exportToCSV('Customer_Growth_Report_2026.csv', headers, rows);
     showSuccess('Customer Growth Report CSV downloaded successfully!');
   };
 
@@ -285,19 +288,14 @@ export default function Reports() {
                 </tr>
               </thead>
               <tbody>
-                {[
-                  { name: 'Rahul Sharma', email: 'rahul.sharma@example.com', phone: '+91 98765 43210', joined: 'Jan 2025', orders: 14, spent: '₹48,500' },
-                  { name: 'Priya Patel', email: 'priya.patel@example.com', phone: '+91 98123 45678', joined: 'Feb 2025', orders: 8, spent: '₹26,900' },
-                  { name: 'Amit Kumar', email: 'amit.k@example.com', phone: '+91 97654 32109', joined: 'Mar 2025', orders: 5, spent: '₹19,400' },
-                  { name: 'Sneha Roy', email: 'sneha.roy@example.com', phone: '+91 96543 21098', joined: 'May 2025', orders: 2, spent: '₹4,998' },
-                ].map((c, i) => (
-                  <tr key={i} className="border-b border-slate-200">
-                    <td className="p-2.5 border-r border-slate-300 font-bold">{c.name}</td>
+                {(customers || []).map((c, idx) => (
+                  <tr key={c.id || idx} className="border-b border-slate-200 font-medium">
+                    <td className="p-2.5 border-r border-slate-300 font-semibold">{c.name}</td>
                     <td className="p-2.5 border-r border-slate-300">{c.email}</td>
-                    <td className="p-2.5 border-r border-slate-300">{c.phone}</td>
-                    <td className="p-2.5 border-r border-slate-300">{c.joined}</td>
-                    <td className="p-2.5 border-r border-slate-300 font-semibold">{c.orders}</td>
-                    <td className="p-2.5 font-extrabold text-slate-900">{c.spent}</td>
+                    <td className="p-2.5 border-r border-slate-300">{c.phone || 'N/A'}</td>
+                    <td className="p-2.5 border-r border-slate-300">{c.joined || 'N/A'}</td>
+                    <td className="p-2.5 border-r border-slate-300 font-bold text-indigo-700">{c.totalOrders || 0}</td>
+                    <td className="p-2.5 font-extrabold text-emerald-700">₹{(c.totalSpent || 0).toLocaleString()}</td>
                   </tr>
                 ))}
               </tbody>
