@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   LuTrendingUp as TrendingUp,
   LuUsers as Users,
@@ -6,6 +7,7 @@ import {
   LuPackage as Package,
   LuTags as Tags,
   LuArrowRight as ArrowRight,
+  LuInfo as Info,
 } from 'react-icons/lu';
 import {
   ResponsiveContainer,
@@ -24,15 +26,14 @@ import {
 import { formatCurrency } from '../utils/formatters';
 import { useProducts } from '../context/ProductContext';
 import { useNavigate } from 'react-router-dom';
-
+import AnalyticsBreakdownModal from '../components/modals/AnalyticsBreakdownModal';
 
 const CATEGORY_COLORS = ['#6366f1', '#10b981', '#a855f7', '#f59e0b', '#ec4899', '#06b6d4'];
-
-
 
 export default function Analytics() {
   const { products, categories, orders } = useProducts();
   const navigate = useNavigate();
+  const [breakdownModal, setBreakdownModal] = useState(null);
 
   // Dynamic Real Computations
   const paidOrders = orders.filter((o) => o.paymentStatus === 'Paid' || o.status === 'Delivered' || o.status === 'Shipped' || o.status === 'Processing');
@@ -93,40 +94,84 @@ export default function Analytics() {
             Sales & Revenue Analytics
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Real-time analytics computed directly from store orders and catalog inventory state.
+            Real-time analytics computed directly from store orders and catalog inventory state. Click any card to inspect source entries.
           </p>
         </div>
       </div>
 
-      {/* Analytics Metrics */}
+      {/* Analytics Metrics Cards (Clickable) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="bg-white dark:bg-[#0f172a] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
-          <span className="text-xs font-bold text-slate-400 uppercase">Gross Revenue</span>
-          <p className="text-2xl font-extrabold text-slate-900 dark:text-white">{formatCurrency(grossRevenue)}</p>
+        <div
+          onClick={() => setBreakdownModal('revenue')}
+          title="Click to view Gross Revenue calculation breakdown"
+          className="bg-white dark:bg-[#0f172a] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2 cursor-pointer hover:border-emerald-500 dark:hover:border-emerald-500 hover:shadow-md transition-all group relative overflow-hidden"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-400 uppercase">Gross Revenue</span>
+            <span className="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
+              Source <Info size={10} />
+            </span>
+          </div>
+          <p className="text-2xl font-extrabold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+            {formatCurrency(grossRevenue)}
+          </p>
           <span className="text-xs font-bold text-emerald-500 flex items-center gap-1">
             <TrendingUp size={13} /> Calculated from {paidOrders.length} paid orders
           </span>
         </div>
 
-        <div className="bg-white dark:bg-[#0f172a] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
-          <span className="text-xs font-bold text-slate-400 uppercase">Total Catalog Valuation</span>
-          <p className="text-2xl font-extrabold text-indigo-600 dark:text-cyan-400">{formatCurrency(totalCatalogValuation)}</p>
+        <div
+          onClick={() => setBreakdownModal('valuation')}
+          title="Click to view Total Catalog Valuation breakdown"
+          className="bg-white dark:bg-[#0f172a] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2 cursor-pointer hover:border-indigo-500 dark:hover:border-cyan-400 hover:shadow-md transition-all group relative overflow-hidden"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-400 uppercase">Total Catalog Valuation</span>
+            <span className="text-[10px] font-extrabold text-indigo-600 dark:text-cyan-400 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded-md flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
+              Source <Info size={10} />
+            </span>
+          </div>
+          <p className="text-2xl font-extrabold text-indigo-600 dark:text-cyan-400">
+            {formatCurrency(totalCatalogValuation)}
+          </p>
           <span className="text-xs font-bold text-slate-400 flex items-center gap-1">
             <Package size={13} /> Across {products.length} products
           </span>
         </div>
 
-        <div className="bg-white dark:bg-[#0f172a] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
-          <span className="text-xs font-bold text-slate-400 uppercase">Total Orders Processed</span>
-          <p className="text-2xl font-extrabold text-slate-900 dark:text-white">{totalOrdersProcessed}</p>
+        <div
+          onClick={() => setBreakdownModal('orders')}
+          title="Click to view Total Orders Processed breakdown"
+          className="bg-white dark:bg-[#0f172a] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2 cursor-pointer hover:border-blue-500 dark:hover:border-blue-400 hover:shadow-md transition-all group relative overflow-hidden"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-400 uppercase">Total Orders Processed</span>
+            <span className="text-[10px] font-extrabold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-md flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
+              Source <Info size={10} />
+            </span>
+          </div>
+          <p className="text-2xl font-extrabold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+            {totalOrdersProcessed}
+          </p>
           <span className="text-xs font-bold text-indigo-500 flex items-center gap-1">
             <ShoppingCart size={13} /> Active store orders
           </span>
         </div>
 
-        <div className="bg-white dark:bg-[#0f172a] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
-          <span className="text-xs font-bold text-slate-400 uppercase">Avg Order Value (AOV)</span>
-          <p className="text-2xl font-extrabold text-slate-900 dark:text-white">{formatCurrency(avgOrderValue)}</p>
+        <div
+          onClick={() => setBreakdownModal('aov')}
+          title="Click to view Average Order Value (AOV) breakdown"
+          className="bg-white dark:bg-[#0f172a] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2 cursor-pointer hover:border-amber-500 dark:hover:border-amber-400 hover:shadow-md transition-all group relative overflow-hidden"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-400 uppercase">Avg Order Value (AOV)</span>
+            <span className="text-[10px] font-extrabold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-md flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
+              Source <Info size={10} />
+            </span>
+          </div>
+          <p className="text-2xl font-extrabold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+            {formatCurrency(avgOrderValue)}
+          </p>
           <span className="text-xs font-bold text-amber-500 flex items-center gap-1">
             <IndianRupee size={13} /> Live average per order
           </span>
@@ -282,6 +327,14 @@ export default function Analytics() {
           })}
         </div>
       </div>
+
+      {/* Source Calculation Breakdown Modal */}
+      <AnalyticsBreakdownModal
+        isOpen={!!breakdownModal}
+        onClose={() => setBreakdownModal(null)}
+        modalType={breakdownModal}
+        data={{ orders, products, categories }}
+      />
     </div>
   );
 }
