@@ -4,29 +4,60 @@ import {
   LuPlus as Plus,
   LuTrash2 as Trash2,
   LuClock as Clock,
+  LuX as X,
 } from 'react-icons/lu';
 import { FiCheckCircle as CheckCircle2 } from 'react-icons/fi';
 import { useToast } from '../context/ToastContext';
 import { useProducts } from '../context/ProductContext';
-import { INITIAL_COUPONS } from '../services/data';
 
 
 export default function Coupons() {
-  const [coupons, setCoupons] = useState(INITIAL_COUPONS);
+  const { coupons = [], setCoupons, addNotification, addActivity } = useProducts();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { showSuccess } = useToast();
-  const { addNotification, addActivity } = useProducts();
 
   const INITIAL_FORM_STATE = { code: '', discount: '', type: 'Percentage', minSpend: 1000, validUntil: '' };
   const [formData, setFormData] = useState(INITIAL_FORM_STATE);
 
+  const getCouponStatus = (coupon) => {
+    if (coupon.validUntil) {
+      const todayStr = new Date().toISOString().split('T')[0];
+      if (coupon.validUntil < todayStr) {
+        return 'Expired';
+      }
+    }
+    return coupon.status || 'Active';
+  };
+
   const handleCreate = (e) => {
     e.preventDefault();
-    const newC = { ...formData, id: `c-${Date.now()}`, status: 'Active' };
-    setCoupons((prev) => [newC, ...prev]);
-    showSuccess(`Coupon code "${formData.code}" created!`);
-    addActivity('Coupon Created', `Created promo coupon "${formData.code}" (${formData.discount})`);
-    addNotification('Coupon Created', `Promo coupon "${formData.code}" was successfully added.`, 'category');
+    const codeStr = (formData.code || '').trim().toUpperCase();
+    if (!codeStr) return;
+
+    const validUntilDate = formData.validUntil || new Date().toISOString().split('T')[0];
+    const todayStr = new Date().toISOString().split('T')[0];
+    const initialStatus = validUntilDate < todayStr ? 'Expired' : 'Active';
+
+    const newC = {
+      ...formData,
+      code: codeStr,
+      discount: formData.discount.trim() || '10% OFF',
+      minSpend: Number(formData.minSpend) || 0,
+      validUntil: validUntilDate,
+      id: `c-${Date.now()}`,
+      status: initialStatus,
+    };
+
+    setCoupons((prev) => [newC, ...(Array.isArray(prev) ? prev : [])]);
+    if (showSuccess) showSuccess(`Coupon code "${codeStr}" created!`);
+
+    try {
+      if (typeof addActivity === 'function') addActivity('Coupon Created', `Created promo coupon "${codeStr}" (${newC.discount})`);
+      if (typeof addNotification === 'function') addNotification('Coupon Created', `Promo coupon "${codeStr}" was successfully added.`, 'category');
+    } catch (err) {
+      console.error('Notification log error:', err);
+    }
+
     setFormData(INITIAL_FORM_STATE);
     setIsModalOpen(false);
   };
@@ -65,36 +96,63 @@ export default function Coupons() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {coupons.map((c) => (
-          <div key={c.id} className="bg-white dark:bg-[#0f172a] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-            <div>
-              <div className="flex justify-between items-start mb-3">
-                <div className="flex items-center gap-2">
-                  <Ticket size={20} className="text-indigo-600 dark:text-cyan-400" />
-                  <span className="font-mono font-extrabold text-lg tracking-wider text-slate-900 dark:text-white">{c.code}</span>
-                </div>
-                <button onClick={() => handleDelete(c.id)} className="p-1 text-slate-400 hover:text-rose-600">
-                  <Trash2 size={16} />
-                </button>
-              </div>
-              <p className="text-2xl font-extrabold text-indigo-600 dark:text-cyan-400">{c.discount}</p>
-              <p className="text-xs text-slate-400 mt-1">Min purchase: ₹{c.minSpend}</p>
-            </div>
+        {coupons.map((c) => {
+          const currentStatus = getCouponStatus(c);
+          const isActive = currentStatus === 'Active';
 
-            <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
-              <span className="font-bold text-slate-500 dark:text-slate-400">Valid till: {c.validUntil}</span>
-              <span className={`font-extrabold px-2 py-0.5 rounded-md ${c.status === 'Active' ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>
-                {c.status}
-              </span>
+          return (
+            <div key={c.id} className="bg-white dark:bg-[#0f172a] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+              <div>
+                <div className="flex justify-between items-start mb-3">
+                  <div className="flex items-center gap-2">
+                    <Ticket size={20} className="text-indigo-600 dark:text-cyan-400" />
+                    <span className="font-mono font-extrabold text-lg tracking-wider text-slate-900 dark:text-white">{c.code}</span>
+                  </div>
+                  <button onClick={() => handleDelete(c.id)} className="p-1 text-slate-400 hover:text-rose-600">
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+                <p className="text-2xl font-extrabold text-indigo-600 dark:text-cyan-400">{c.discount}</p>
+                <p className="text-xs text-slate-400 mt-1">Min purchase: ₹{c.minSpend}</p>
+              </div>
+
+              <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
+                <span className="font-bold text-slate-500 dark:text-slate-400">Valid till: {c.validUntil}</span>
+                <span
+                  className={`font-extrabold px-2.5 py-1 rounded-lg text-xs ${
+                    isActive
+                      ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                      : 'bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
+                  }`}
+                >
+                  {currentStatus}
+                </span>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 z-[9999] bg-slate-900/70 backdrop-blur-md p-4 flex items-center justify-center">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
-            <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">Create Promo Coupon</h3>
+        <div
+          className="fixed inset-0 z-[9999] bg-slate-900/70 backdrop-blur-md p-4 flex items-center justify-center cursor-pointer"
+          onClick={() => setIsModalOpen(false)}
+        >
+          <div
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4 cursor-default"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex justify-between items-center pb-2 border-b border-slate-100 dark:border-slate-800">
+              <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">Create Promo Coupon</h3>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg cursor-pointer"
+                title="Close"
+              >
+                <X size={18} />
+              </button>
+            </div>
             <form onSubmit={handleCreate} className="space-y-3">
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Coupon Code</label>
@@ -143,8 +201,8 @@ export default function Coupons() {
               </div>
 
               <div className="pt-2 flex justify-end gap-2">
-                <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 text-xs font-bold text-slate-500">Cancel</button>
-                <button type="submit" className="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Save Coupon</button>
+                <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 text-xs font-bold text-slate-500 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">Cancel</button>
+                <button type="submit" className="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 cursor-pointer shadow-md">Save Coupon</button>
               </div>
             </form>
           </div>

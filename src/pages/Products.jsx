@@ -413,7 +413,7 @@ export default function Products() {
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-700/60 text-sm">
                 {paginatedProducts.map((product) => {
-                  const catObj = categories.find((c) => c.id === product.category);
+                  const catObj = categories.find((c) => c.id === product.category || c.name?.toLowerCase() === String(product.category || '').toLowerCase());
                   const isSelected = selectedIds.includes(product.id);
 
                   return (

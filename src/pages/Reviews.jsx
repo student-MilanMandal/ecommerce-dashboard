@@ -17,10 +17,9 @@ import { INITIAL_REVIEWS } from '../services/data';
 
 
 export default function Reviews() {
-  const { products, addNotification, addActivity } = useProducts();
+  const { products, reviews = [], setReviews, addNotification, addActivity } = useProducts();
   const { showSuccess } = useToast();
 
-  const [reviews, setReviews] = useState(INITIAL_REVIEWS);
   const [activeFilter, setActiveFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);

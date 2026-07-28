@@ -19,7 +19,7 @@ export const INITIAL_CATEGORIES = [
   { id: 'fashion', name: 'Fashion & Clothing', description: 'Apparel, jackets, and trendy wear', color: 'emerald' },
   { id: 'accessories', name: 'Accessories', description: 'Bags, watches, and jewelry', color: 'purple' },
   { id: 'home', name: 'Home & Living', description: 'Decor, kitchenware, and furniture', color: 'amber' },
-  { id: 'beauty', name: 'Beauty & Personal Care', description: 'Skincare, cosmetics, and wellness', color: 'pink' },
+  { id: 'beauty-personal-care', name: 'Beauty & Personal Care', description: 'Skincare, cosmetics, and wellness', color: 'pink' },
 ];
 
 export const INITIAL_PRODUCTS = [
@@ -79,7 +79,7 @@ export const INITIAL_PRODUCTS = [
     id: 105,
     sku: 'PROD-BEA-005',
     name: 'Organic Hydrating Face Serum',
-    category: 'beauty',
+    category: 'beauty-personal-care',
     price: 2499,
     stock: 0,
     image: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=500&auto=format&fit=crop&q=80',

@@ -18,7 +18,7 @@ export default function ProductCard({
 }) {
   const { updateStock, categories } = useProducts();
 
-  const categoryObj = categories.find((c) => c.id === product.category);
+  const categoryObj = categories.find((c) => c.id === product.category || c.name?.toLowerCase() === String(product.category || '').toLowerCase());
   const categoryName = categoryObj ? categoryObj.name : product.category;
 
   return (

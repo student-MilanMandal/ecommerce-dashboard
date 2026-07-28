@@ -17,12 +17,11 @@ import { INITIAL_USERS } from '../services/data';
 
 
 export default function Users() {
-  const [users, setUsers] = useState(INITIAL_USERS);
+  const { users = [], setUsers, addNotification, addActivity } = useProducts();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [deleteId, setDeleteId] = useState(null);
   const { showSuccess } = useToast();
-  const { addNotification, addActivity } = useProducts();
 
   const [formData, setFormData] = useState({
     name: '',

@@ -25,13 +25,12 @@ const PRESET_LOGOS = [
 ];
 
 export default function Brands() {
-  const [brands, setBrands] = useState(INITIAL_BRANDS);
+  const { brands = [], setBrands, addNotification, addActivity } = useProducts();
   const [searchQuery, setSearchQuery] = useState('');
   const [editingBrand, setEditingBrand] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
   const { showSuccess } = useToast();
-  const { addNotification, addActivity } = useProducts();
 
   const [formData, setFormData] = useState({
     name: '',

@@ -11,12 +11,11 @@ import { INITIAL_BANNERS } from '../services/data';
 
 
 export default function Banners() {
-  const [banners, setBanners] = useState(INITIAL_BANNERS);
+  const { banners = [], setBanners, addNotification, addActivity } = useProducts();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingBanner, setEditingBanner] = useState(null);
   const [formData, setFormData] = useState({ title: '', subtitle: '', image: '', status: 'Active' });
   const { showSuccess } = useToast();
-  const { addNotification, addActivity } = useProducts();
 
   const handleOpenAdd = () => {
     setEditingBanner(null);

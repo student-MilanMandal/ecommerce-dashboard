@@ -12,6 +12,11 @@ import {
   DEFAULT_USER_PROFILE,
   INITIAL_CUSTOMERS,
   INITIAL_ORDERS,
+  INITIAL_COUPONS,
+  INITIAL_BANNERS,
+  INITIAL_BRANDS,
+  INITIAL_REVIEWS,
+  INITIAL_USERS,
 } from '../services/data';
 import { sortNotifications, getItemTimestamp } from '../utils/formatters';
 import {
@@ -44,6 +49,23 @@ function ensureUniqueProductIds(items) {
   });
 }
 
+function ensureUniqueCategoryIds(cats) {
+  if (!Array.isArray(cats)) return [];
+  const seen = new Set();
+  return cats.map((cat, idx) => {
+    let id = cat.id;
+    if (cat.name?.toLowerCase().trim() === 'beauty & personal care' && id === 'beauty') {
+      id = 'beauty-personal-care';
+    }
+    if (!id || seen.has(id)) {
+      const base = (cat.name || 'cat').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'cat';
+      id = seen.has(base) ? `${base}-${idx + 1}` : base;
+    }
+    seen.add(id);
+    return { ...cat, id };
+  });
+}
+
 export function ProductProvider({ children }) {
   const getActiveEmail = () => normalizeEmail(localStorage.getItem('emart_active_email'));
   const getActiveAcc = () => getAccountData(getActiveEmail());
@@ -56,7 +78,8 @@ export function ProductProvider({ children }) {
 
   const [categories, setCategories] = useState(() => {
     const acc = getActiveAcc();
-    return acc?.categories && acc.categories.length > 0 ? acc.categories : INITIAL_CATEGORIES;
+    const raw = acc?.categories && acc.categories.length > 0 ? acc.categories : INITIAL_CATEGORIES;
+    return ensureUniqueCategoryIds(raw);
   });
 
   const [notifications, setNotifications] = useState(() => {
@@ -86,13 +109,48 @@ export function ProductProvider({ children }) {
     return saved ? JSON.parse(saved) : INITIAL_ORDERS;
   });
 
+  const [coupons, setCoupons] = useState(() => {
+    const acc = getActiveAcc();
+    if (acc && Array.isArray(acc.coupons) && acc.coupons.length > 0) return acc.coupons;
+    const saved = localStorage.getItem('ecom_coupons');
+    return saved ? JSON.parse(saved) : INITIAL_COUPONS;
+  });
+
+  const [banners, setBanners] = useState(() => {
+    const acc = getActiveAcc();
+    if (acc && Array.isArray(acc.banners) && acc.banners.length > 0) return acc.banners;
+    const saved = localStorage.getItem('ecom_banners');
+    return saved ? JSON.parse(saved) : INITIAL_BANNERS;
+  });
+
+  const [brands, setBrands] = useState(() => {
+    const acc = getActiveAcc();
+    if (acc && Array.isArray(acc.brands) && acc.brands.length > 0) return acc.brands;
+    const saved = localStorage.getItem('ecom_brands');
+    return saved ? JSON.parse(saved) : INITIAL_BRANDS;
+  });
+
+  const [reviews, setReviews] = useState(() => {
+    const acc = getActiveAcc();
+    if (acc && Array.isArray(acc.reviews) && acc.reviews.length > 0) return acc.reviews;
+    const saved = localStorage.getItem('ecom_reviews');
+    return saved ? JSON.parse(saved) : INITIAL_REVIEWS;
+  });
+
+  const [usersList, setUsersList] = useState(() => {
+    const acc = getActiveAcc();
+    if (acc && Array.isArray(acc.users) && acc.users.length > 0) return acc.users;
+    const saved = localStorage.getItem('ecom_users');
+    return saved ? JSON.parse(saved) : INITIAL_USERS;
+  });
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
   const isInitialMount = useRef(true);
   const activeEmailRef = useRef(getActiveEmail());
 
-  // Auto-sync state changes (products, categories, notifications, activities, userProfile) to current account's local storage
+  // Auto-sync state changes to current account's local storage
   useEffect(() => {
     if (isInitialMount.current) {
       isInitialMount.current = false;
@@ -109,8 +167,13 @@ export function ProductProvider({ children }) {
       categories,
       notifications,
       activities,
+      coupons,
+      banners,
+      brands,
+      reviews,
+      users: usersList,
     });
-  }, [products, categories, notifications, activities, userProfile]);
+  }, [products, categories, notifications, activities, userProfile, coupons, banners, brands, reviews, usersList]);
 
   // Switch active account state when user logs in with a different email
   useEffect(() => {
@@ -121,10 +184,15 @@ export function ProductProvider({ children }) {
       const acc = e.detail || getAccountData(email);
       if (acc) {
         setProducts(ensureUniqueProductIds(acc.products && acc.products.length > 0 ? acc.products : INITIAL_PRODUCTS));
-        setCategories(acc.categories && acc.categories.length > 0 ? acc.categories : INITIAL_CATEGORIES);
+        setCategories(ensureUniqueCategoryIds(acc.categories && acc.categories.length > 0 ? acc.categories : INITIAL_CATEGORIES));
         setNotifications(sortNotifications(acc.notifications && acc.notifications.length > 0 ? acc.notifications : INITIAL_NOTIFICATIONS));
         setActivities(sortByNewest(acc.activities && acc.activities.length > 0 ? acc.activities : INITIAL_ACTIVITIES));
         setUserProfile(acc.userProfile || DEFAULT_USER_PROFILE);
+        setCoupons(acc.coupons && acc.coupons.length > 0 ? acc.coupons : INITIAL_COUPONS);
+        setBanners(acc.banners && acc.banners.length > 0 ? acc.banners : INITIAL_BANNERS);
+        setBrands(acc.brands && acc.brands.length > 0 ? acc.brands : INITIAL_BRANDS);
+        setReviews(acc.reviews && acc.reviews.length > 0 ? acc.reviews : INITIAL_REVIEWS);
+        setUsersList(acc.users && acc.users.length > 0 ? acc.users : INITIAL_USERS);
       }
     };
 
@@ -159,11 +227,11 @@ export function ProductProvider({ children }) {
         details,
         createdAt: timestamp,
         time: 'Just now',
-        user: userProfile.name || 'Store Admin',
+        user: userProfile?.name || 'Store Admin',
       };
-      setActivities((prev) => sortByNewest([newAct, ...prev.slice(0, 19)]));
+      setActivities((prev) => sortByNewest([newAct, ...(Array.isArray(prev) ? prev.slice(0, 19) : [])]));
     },
-    [userProfile.name]
+    [userProfile?.name]
   );
 
   const addNotification = useCallback((title, message, type = 'info') => {
@@ -327,8 +395,14 @@ export function ProductProvider({ children }) {
       throw new Error(`Category "${trimmedName}" already exists!`);
     }
 
+    const baseSlug = trimmedName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'cat';
+    let uniqueId = baseSlug;
+    if (categories.some((c) => c.id === uniqueId)) {
+      uniqueId = `${baseSlug}-${Date.now()}`;
+    }
+
     const newCat = {
-      id: trimmedName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `cat-${Date.now()}`,
+      id: uniqueId,
       name: trimmedName,
       description: (categoryData.description || '').trim(),
       color: categoryData.color || 'indigo',
@@ -336,7 +410,7 @@ export function ProductProvider({ children }) {
 
     const email = getActiveEmail();
     const existingAcc = getAccountData(email) || {};
-    const nextCats = [...categories, newCat];
+    const nextCats = ensureUniqueCategoryIds([...categories, newCat]);
 
     setCategories(nextCats);
     saveAccountData(email, { ...existingAcc, categories: nextCats });
@@ -453,6 +527,26 @@ export function ProductProvider({ children }) {
     localStorage.setItem('ecom_orders', JSON.stringify(orders));
   }, [orders]);
 
+  useEffect(() => {
+    localStorage.setItem('ecom_coupons', JSON.stringify(coupons));
+  }, [coupons]);
+
+  useEffect(() => {
+    localStorage.setItem('ecom_banners', JSON.stringify(banners));
+  }, [banners]);
+
+  useEffect(() => {
+    localStorage.setItem('ecom_brands', JSON.stringify(brands));
+  }, [brands]);
+
+  useEffect(() => {
+    localStorage.setItem('ecom_reviews', JSON.stringify(reviews));
+  }, [reviews]);
+
+  useEffect(() => {
+    localStorage.setItem('ecom_users', JSON.stringify(usersList));
+  }, [usersList]);
+
   const updateOrderStatus = (orderId, newStatus) => {
     setOrders((prev) =>
       prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o))
@@ -470,6 +564,16 @@ export function ProductProvider({ children }) {
         orders,
         setOrders,
         updateOrderStatus,
+        coupons,
+        setCoupons,
+        banners,
+        setBanners,
+        brands,
+        setBrands,
+        reviews,
+        setReviews,
+        users: usersList,
+        setUsers: setUsersList,
         notifications,
         activities,
         userProfile,
